@@ -5,7 +5,7 @@
 **Hackathon:** Long Tail (CoinGecko × Superteam), Analytics, data & media track.
 **Deadline:** 15 Dec 2026, 23:59:59 UTC.
 **API key:** CoinGecko Analyst, valid to 31 Dec 2026. Verified 12 Dec: 500 rpm, 500k credits.
-**Full spec:** `spec/namesake-spec.md`. This file is the working plan and the source of truth for order of work.
+**Full spec:** `spec/namesake-spec.md`. **Engine code:** `engine/` (module map in §2.1; file names match the module names). This file is the working plan and the source of truth for order of work.
 
 ## Order of work
 
@@ -22,9 +22,9 @@
 - [x] Project folder, `.gitignore`, `.env` (key verified, not committed)
 - [x] Public repo on GitHub (`Pavilion-devs/namesake`)
 - [x] Day-0 checks (§1): **GO**. See `day0/RESULTS.md`.
-- [ ] Engine (§2)
-- [ ] Scheduling and archive (§3)
-- [ ] Devnet memo anchor (§4)
+- [x] Engine (§2): built in `engine/`, 24 tests, live runs on 12 Dec (sweep ~4 min/h, census 56 names in ~3 min for ~720 credits)
+- [ ] Scheduling and archive (§3): workflows written. They wait for the `COINGECKO_API_KEY` Actions secret (the user sets it).
+- [ ] Devnet memo anchor (§4): code done. The public devnet faucet refuses airdrops, so the anchor wallet needs devnet SOL.
 - [ ] Generated outputs (§5)
 - [ ] UX session, then UI (§6)
 - [ ] Package and submit (§7)
@@ -53,9 +53,17 @@ Script: `day0/probe.py`. Results go in `day0/RESULTS.md`. Raw responses go in `d
 **Stack:** TypeScript on Node 20+, run with `tsx`; `zod` for response checks; `vitest` for tests. No framework.
 
 **Commands:**
-- `npm run census`: one full run, writes a snapshot.
-- `npm run daily`: aggregates, anchor, outputs.
-- `npm run census -- --fixtures`: runs on recorded data with no key.
+- `npm run sweep`: hourly sweep of new Solana pools into the rolling name index, plus `data/rising.json`.
+- `npm run census`: one full census of the trending list. Options: `--only=mooncat`, `--limit=5`.
+- `npm run daily -- <date>`: daily point, index, devnet memo anchor (`--no-anchor` to skip).
+- `npm run anchor -- <date>`: re-run just the anchor.
+
+**Learned while building (12 Dec):**
+- A pump.fun grinder makes mint addresses starting `28…`/`28j…` about 6× more often than chance. These are excluded like the `…pump` suffix.
+- Look-alike addresses are reported only when there are ≥3 AND more than twice the control sample. On 12 Dec only MOONCAT passed: 13 vs 0.
+- An exact count (no "≥") needs search to run out naturally AND ≥10 sweep-window tokens agreeing ≥95%.
+- Scattered one-off launches don't count as earlier swarms; a previous wave needs ≥5 tokens.
+- Some pools return `unique_traders: null`, so pools are validated one at a time.
 
 ### 2.1 Modules (build in this order)
 

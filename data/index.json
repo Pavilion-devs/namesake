@@ -1,0 +1,61 @@
+{
+ "started": "2026-12-12",
+ "daily": [
+  {
+   "date": "2026-12-12",
+   "runs": 1,
+   "names_tracked": 27,
+   "swarm_rate": 0.926,
+   "median_wave_size": 57,
+   "first_not_winner_rate": 0.88,
+   "median_leader_rank": 20,
+   "unlisted_share": 0.991,
+   "lookalike_rate": 0.04,
+   "no_listed_rate": 0.72,
+   "biggest": [
+    {
+     "slug": "jimmy-rustles-jimmy",
+     "label": "Jimmy Rustles ($JIMMY)",
+     "n": 392,
+     "is_floor": true
+    },
+    {
+     "slug": "twostrangers-two",
+     "label": "TwoStrangers ($TWO)",
+     "n": 365,
+     "is_floor": true
+    },
+    {
+     "slug": "quantum-pepe-qepe",
+     "label": "Quantum Pepe ($QEPE)",
+     "n": 334,
+     "is_floor": true
+    },
+    {
+     "slug": "claudeligula-calypso",
+     "label": "Claudeligula ($CALYPSO)",
+     "n": 315,
+     "is_floor": true
+    },
+    {
+     "slug": "mooncat",
+     "label": "MOONCAT",
+     "n": 296,
+     "is_floor": false
+    }
+   ]
+  }
+ ],
+ "weekly": {
+  "days": 1,
+  "this_week": {
+   "swarm_rate": 0.926,
+   "median_wave_size": 57,
+   "first_not_winner_rate": 0.88,
+   "unlisted_share": 0.991,
+   "lookalike_rate": 0.04,
+   "no_listed_rate": 0.72
+  },
+  "last_week": null
+ }
+}

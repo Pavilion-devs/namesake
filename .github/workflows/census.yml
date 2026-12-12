@@ -1,0 +1,41 @@
+name: census
+on:
+  schedule:
+    - cron: "20 */6 * * *"
+  workflow_dispatch:
+concurrency:
+  group: data-writer
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - id: key
+        name: Skip quietly until the API key secret is set
+        run: echo "ok=${{ secrets.COINGECKO_API_KEY != '' }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.ok == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.key.outputs.ok == 'true'
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+        if: steps.key.outputs.ok == 'true'
+      - if: steps.key.outputs.ok == 'true'
+        run: npm run census
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          ANCHOR_KEYPAIR_B58: ${{ secrets.ANCHOR_KEYPAIR_B58 }}
+          SOLANA_CLUSTER: devnet
+          SOLANA_RPC_URL: https://api.devnet.solana.com
+      - name: Commit data
+        if: always() && steps.key.outputs.ok == 'true'
+        run: |
+          git config user.name "namesake-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet && exit 0
+          git commit -m "data: census run"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
