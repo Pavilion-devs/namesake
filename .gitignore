@@ -1,0 +1,22 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.keypair.json
+keys/
+
+# deps / build
+node_modules/
+dist/
+.astro/
+coverage/
+
+# local working notes and raw API responses (never publish raw CoinGecko dumps)
+ideation/
+research_notes/
+reports/
+scratch/
+day0/raw/
+logs/
+
+.DS_Store
