@@ -21,7 +21,7 @@
 
 - [x] Project folder, `.gitignore`, `.env` (key verified, not committed)
 - [x] Public repo on GitHub (`Pavilion-devs/namesake`)
-- [ ] Day-0 checks (§1)
+- [x] Day-0 checks (§1): **GO**. See `day0/RESULTS.md`.
 - [ ] Engine (§2)
 - [ ] Scheduling and archive (§3)
 - [ ] Devnet memo anchor (§4)
@@ -33,7 +33,7 @@
 
 ## 1. Day-0 checks (go/no-go, before engine code)
 
-Script: `day0/run.ts`. Results go in `day0/RESULTS.md`. Raw responses go in `day0/raw/` and are gitignored.
+Script: `day0/probe.py`. Results go in `day0/RESULTS.md`. Raw responses go in `day0/raw/` and are gitignored.
 
 | # | Check | Pass | If it fails |
 |---|---|---|---|
@@ -64,10 +64,10 @@ Script: `day0/run.ts`. Results go in `day0/RESULTS.md`. Raw responses go in `day
 | E1 | `client.ts` | path + params → typed JSON | <ul><li>Token bucket at 400 rpm.</li><li>Retry and backoff on 429/5xx.</li><li>Call log (time, path, status), never the key.</li><li>Credit counter.</li><li>Fixture record/replay mode.</li></ul> |
 | E2 | `normalize.ts` | name, symbol → keys and tier | <ul><li>NFKC, casefold, strip zero-width, collapse whitespace.</li><li>T1 = same name AND symbol; T2 = same symbol; T3 = related (stretch).</li><li>Unit-tested.</li></ul> |
 | E3 | `trigger.ts` | trending_pools p1–3 → trigger tokens | <ul><li>Deduped by mint.</li><li>Majors and quote tokens dropped.</li><li>Records `first_trended_at` across runs.</li></ul> |
-| E4 | `sweep.ts` | megafilter (newest first) → name index | <ul><li>Pages back to the last sweep minus 30 min.</li><li>Appends to `data/index/new-mints-<date>.ndjson.gz` (mint, normalized name/symbol, first pool time, dex, pool).</li><li>7-day window.</li></ul> |
+| E4 | `sweep.ts` | megafilter (newest first) → name index | <ul><li>Runs **hourly**, in page order, back to the last sweep minus 10 min (~90 pages, ~4 min).</li><li>Also emits a "rising swarms" list: name groups ≥ 10 in the last 6h that aren't trending yet.</li><li>Appends to `data/index/new-mints-<date>.ndjson.gz` (mint, normalized name/symbol, first pool time, dex, pool).</li><li>7-day window.</li></ul> |
 | E5 | `enumerate.ts` | trigger name/symbol → all T1/T2 mints with pools | <ul><li>Pages search until 2 pages in a row add no new T1 mint, an empty page, or the 60-page cap.</li><li>Records `pages_read` and `stop_reason`.</li><li>Merges sweep-only mints.</li><li>Computes overlap.</li></ul> |
 | E6 | `enrich.ts` | key mints → token info, pool data, listing | <ul><li>Token info for about 5 mints per wave.</li><li>`pools/multi` for sweep-only mints.</li><li>`/coins/list?include_platform=true`, once a day and cached, for the platform-address check.</li></ul> |
-| E7 | `waves.ts` | mints → wave | <ul><li>Wave window (72h before first trended, through now).</li><li>Older namesakes split out.</li><li>Launch ranks.</li><li>Leader.</li><li>Shares.</li><li>Listing state: `listed-in-wave` / `listed-namesake-inactive` / `no-listed-mint`.</li><li>N with a floor flag.</li></ul> |
+| E7 | `waves.ts` | mints → wave | <ul><li>Waves are split wherever launches pause for more than 7 days; the current wave is the one containing the trending token, and earlier waves become the "previous waves" panel.</li><li>Older namesakes split out.</li><li>Launch ranks.</li><li>Leader.</li><li>Shares.</li><li>Listing state: `listed-in-wave` / `listed-namesake-inactive` / `no-listed-mint`.</li><li>N with a floor flag.</li></ul> |
 | E8 | `address.ts` | wave mints → address-similar groups | <ul><li>Case-sensitive 4-character prefix plus 4-character suffix match.</li><li>Vanity suffixes learned from the sweep are excluded.</li><li>Random control sample from the same hours.</li></ul> |
 | E9 | `exit.ts` | pools → exit pattern | <ul><li>Liquidity gone: peak reserve ≥ $1k and now < $100.</li><li>Day-1 volume retention from hourly OHLCV (daily job).</li><li>`liquidity_events` drill-down for PumpSwap and DAMM v2 (stretch).</li></ul> |
 | E10 | `snapshot.ts` | waves → `data/census/<date>/<HHmm>.json` + `data/latest.json` | <ul><li>Schema-versioned.</li><li>Derived data only, no raw responses.</li><li>Run metadata (credits, timings).</li></ul> |
@@ -76,11 +76,12 @@ Script: `day0/run.ts`. Results go in `day0/RESULTS.md`. Raw responses go in `day
 
 ### 2.2 Key definitions (full detail in the spec, §2–3)
 
-- **Wave:** T1 mints with first pool created between 72h before the token first trended and now.
+- **Wave:** T1 mints whose launches have no pause longer than 7 days and that include the trending token. Earlier waves are kept as "previous waves" (MOONCAT also swarmed in May 2026).
+- **Launch burst:** the most launches inside any 60-minute window (MOONCAT: 88).
 - **Launch time:** the earliest `pool_created_at` seen for the mint.
 - **Counts are floors:** "≥N" unless search ran out naturally AND the sweep overlap is ≥ 95%.
 - **Volume** is always "reported volume" and comes second to counts and timing.
-- **Wash flag** (secondary): `h1` trades per `unique_traders` > 100, or 24h volume > $1M with fewer than 50 holders.
+- **Wash flag** (secondary): the volume leader's holder count from token info (MOONCAT: 57% of reported volume, 24 holders), plus `h1` trades per `unique_traders` > 100.
 
 ### 2.3 Tests
 
@@ -89,16 +90,17 @@ Script: `day0/run.ts`. Results go in `day0/RESULTS.md`. Raw responses go in `day
 
 ### 2.4 Credit budget
 
-- About 1,000 calls per run.
-- About 4,200 a day across 4 runs plus the daily job.
-- About 80k from 13 to 31 Dec, plus about 50k for development.
-- That is about 130k of 500k in total. The engine stops a run if it passes 2,500 credits.
+- Hourly sweep: ~2.2k a day.
+- 4 census runs: ~600–800 each.
+- Daily job: ~150.
+- That is ~5.5k a day, ≈105k from 13 to 31 Dec. Plus development, about 160k of 500k in total. The engine stops a run if it passes 2,500 credits.
 
 ---
 
 ## 3. Scheduling and archive
 
 - GitHub Actions:
+  - `sweep.yml` runs on cron `5 * * * *` (hourly);
   - `census.yml` runs on cron `0 */6 * * *`;
   - `daily.yml` runs on `30 0 * * *`.
 - The key is an Actions secret named `COINGECKO_API_KEY`.
