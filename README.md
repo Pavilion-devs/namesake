@@ -55,12 +55,13 @@ For each trending name, the census reports the following.
 
 ```bash
 git clone https://github.com/Pavilion-devs/namesake && cd namesake
-cp .env.example .env        # add COINGECKO_API_KEY (Analyst plan for deep search and megafilter)
+cp .env.example .env            # add COINGECKO_API_KEY (Analyst plan for deep search and megafilter)
 npm install
-npm test                    # unit tests, no key needed
-npm run sweep               # one sweep of new Solana pools (first run: up to 400 calls)
-npm run census              # one census of the trending list (~1–2.5k calls); add --only=mooncat or --limit=5
-npm run daily -- 2026-12-12 # daily aggregate + devnet memo anchor
+npm test                        # unit tests, no key needed
+npm run census -- --fixtures    # keyless end-to-end replay on MOONCAT fixture (add --rpc for live Solana forensics)
+npm run sweep                   # one sweep of new Solana pools (first run: up to 400 calls)
+npm run census                  # one census of the trending list (~1–2.5k calls); add --only=mooncat or --limit=5
+npm run daily -- 2026-12-12     # daily aggregate + devnet memo anchor + daily thread draft
 ```
 
 Outputs go to `data/`:

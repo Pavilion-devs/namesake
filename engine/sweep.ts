@@ -5,6 +5,7 @@ import { CFG, DATA, STATIC_VANITY_SUFFIXES } from "./config.js";
 import { CoinGecko, BudgetExceeded } from "./client.js";
 import { flattenPools } from "./schemas.js";
 import { nameKey } from "./normalize.js";
+import { displaySafety } from "./redact.js";
 import { isoNow, log, median, readJson, toMs, writeJson } from "./util.js";
 
 /** One newly seen mint in the rolling name index (onchain facts only, no CoinGecko metrics). */
@@ -74,10 +75,12 @@ export async function runSweep(cg: CoinGecko, now = isoNow()) {
       }
       for (const r of rows) {
         if (!r.createdAt || !r.mint) continue;
-        if (!newest || r.createdAt > newest) newest = r.createdAt;
-        if (!oldest || r.createdAt < oldest) oldest = r.createdAt;
+        const rMs = toMs(r.createdAt);
+        if (!Number.isFinite(rMs)) continue;
+        if (!newest || rMs > toMs(newest)) newest = r.createdAt;
+        if (!oldest || rMs < toMs(oldest)) oldest = r.createdAt;
         const prev = seen.get(r.mint);
-        if (!prev || r.createdAt < prev.t) seen.set(r.mint, { m: r.mint, n: r.name, s: r.symbol, t: r.createdAt, d: r.dex, p: r.pool });
+        if (!prev || rMs < toMs(prev.t)) seen.set(r.mint, { m: r.mint, n: r.name, s: r.symbol, t: r.createdAt, d: r.dex, p: r.pool });
       }
       if (oldest && toMs(oldest) < stopAt) {
         stop = "reached_previous_sweep";
@@ -93,11 +96,11 @@ export async function runSweep(cg: CoinGecko, now = isoNow()) {
   const covered = [...state.covered];
   if (oldest && newest) {
     const from = stop === "reached_previous_sweep" && state.newest ? state.newest : oldest;
-    covered.push({ from: from < oldest ? from : oldest, to: newest });
+    covered.push({ from: toMs(from) < toMs(oldest) ? from : oldest, to: newest });
   }
   const cutoff = Date.now() - CFG.sweep.retainDays * 86_400_000;
   const next: SweepState = {
-    newest: newest && (!state.newest || newest > state.newest) ? newest : state.newest,
+    newest: newest && (!state.newest || toMs(newest) > toMs(state.newest)) ? newest : state.newest,
     covered: mergeIntervals(covered).filter((iv) => toMs(iv.to) >= cutoff),
     lastRun: now,
   };
@@ -117,10 +120,13 @@ function writeShard(now: string, entries: IndexEntry[]) {
   writeFileSync(file, gzipSync(entries.map((e) => JSON.stringify(e)).join("\n")));
 }
 
+const DAY_DIR = /^\d{4}-\d{2}-\d{2}$/;
+
 function pruneIndex(cutoffMs: number) {
   if (!existsSync(INDEX_DIR)) return;
-  for (const day of readdirSync(INDEX_DIR)) {
-    if (toMs(`${day}T23:59:59Z`) < cutoffMs) rmSync(join(INDEX_DIR, day), { recursive: true, force: true });
+  for (const ent of readdirSync(INDEX_DIR, { withFileTypes: true })) {
+    if (!ent.isDirectory() || !DAY_DIR.test(ent.name)) continue;
+    if (toMs(`${ent.name}T23:59:59Z`) < cutoffMs) rmSync(join(INDEX_DIR, ent.name), { recursive: true, force: true });
   }
 }
 
@@ -128,14 +134,18 @@ function pruneIndex(cutoffMs: number) {
 export function loadIndex(dir = INDEX_DIR): Map<string, IndexEntry> {
   const out = new Map<string, IndexEntry>();
   if (!existsSync(dir)) return out;
-  for (const day of readdirSync(dir).sort()) {
+  const days = readdirSync(dir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && DAY_DIR.test(d.name))
+    .map((d) => d.name)
+    .sort();
+  for (const day of days) {
     for (const f of readdirSync(join(dir, day)).filter((x) => x.endsWith(".ndjson.gz"))) {
       const text = gunzipSync(readFileSync(join(dir, day, f))).toString("utf8");
       for (const line of text.split("\n")) {
         if (!line) continue;
         const e = JSON.parse(line) as IndexEntry;
         const prev = out.get(e.m);
-        if (!prev || e.t < prev.t) out.set(e.m, e);
+        if (!prev || toMs(e.t) < toMs(prev.t)) out.set(e.m, e);
       }
     }
   }
@@ -194,6 +204,8 @@ export function vanityPrefixes(index: Map<string, IndexEntry>): Set<string> {
 export interface RisingSwarm {
   name: string;
   symbol: string;
+  display_safe: boolean;
+  display_label: string;
   count: number;
   first: string;
   last: string;
@@ -208,9 +220,13 @@ export function risingSwarms(index: Map<string, IndexEntry>, now = Date.now()): 
   for (const arr of groupIndex(recent).values()) {
     if (arr.length < CFG.sweep.risingMinGroup) continue;
     const ts = arr.map((e) => toMs(e.t)).sort((a, b) => a - b);
+    const n = arr[0].n, s = arr[0].s;
+    const rawLabel = n.trim().toLowerCase() === s.trim().toLowerCase() ? n.trim() : `${n.trim()} ($${s.trim()})`;
+    const safety = displaySafety(n, s, rawLabel);
     out.push({
-      name: arr[0].n,
-      symbol: arr[0].s,
+      name: n,
+      symbol: s,
+      ...safety,
       count: arr.length,
       first: new Date(ts[0]).toISOString(),
       last: new Date(ts[ts.length - 1]).toISOString(),

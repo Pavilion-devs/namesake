@@ -57,15 +57,3 @@ export async function solanaPlatformMap(cg: CoinGecko): Promise<Map<string, stri
   }
   return m;
 }
-
-export interface Candle {
-  t: number; // unix seconds
-  v: number; // volume usd
-}
-
-/** Hourly candles for a pool (only hours with trades are returned by the API). */
-export async function hourlyCandles(cg: CoinGecko, pool: string): Promise<Candle[]> {
-  const raw = await cg.get(`/onchain/networks/solana/pools/${pool}/ohlcv/hour`, { aggregate: 1, limit: 1000 });
-  const list: number[][] = raw?.data?.attributes?.ohlcv_list ?? [];
-  return list.map((r) => ({ t: r[0], v: r[5] })).sort((a, b) => a.t - b.t);
-}

@@ -14,6 +14,7 @@ describe("normalize", () => {
     expect(tier(t, { name: "Justice for punch", symbol: "JFP" })).toBe("T3");
     expect(tier({ name: "パンチ", symbol: "Punch" }, { name: "Justice for punch", symbol: "パンチ" })).toBe("T3");
     expect(tier(t, { name: "Doge", symbol: "DOGE" })).toBeNull();
+    expect(tier({ name: "Alpha", symbol: "" }, { name: "Beta", symbol: "" })).toBeNull();
   });
   it("makes stable slugs, with a fallback for non-latin names", () => {
     expect(slugFor("MOONCAT", "MOONCAT")).toBe("mooncat");

@@ -4,6 +4,7 @@ import { flattenPools, PoolRow } from "./schemas.js";
 import { norm, tier } from "./normalize.js";
 import type { IndexEntry, Interval } from "./sweep.js";
 import { isCovered } from "./sweep.js";
+import { toMs } from "./util.js";
 
 export interface MintRecord {
   mint: string;
@@ -46,8 +47,9 @@ export async function enumerate(
   const t2 = new Set<string>();
   const t3 = new Set<string>();
   const queries: QueryStat[] = [];
-  const qs = [target.name];
-  if (norm(target.symbol) !== norm(target.name) && target.symbol) qs.push(target.symbol);
+  const qs: string[] = [];
+  if (target.name.trim()) qs.push(target.name);
+  if (target.symbol.trim() && norm(target.symbol) !== norm(target.name)) qs.push(target.symbol);
 
   let budgetHit = false;
   for (const query of qs) {
@@ -83,7 +85,7 @@ export async function enumerate(
           added++;
         }
         if (!rec.pools.some((p) => p.pool === r.pool)) rec.pools.push(r);
-        if (r.createdAt && r.createdAt < rec.launchedAt) rec.launchedAt = r.createdAt;
+        if (r.createdAt && (rec.launchedAt === "9999" || toMs(r.createdAt) < toMs(rec.launchedAt))) rec.launchedAt = r.createdAt;
         rec.cgId ??= r.cgId;
       }
       streak = added ? 0 : streak + 1;
@@ -105,7 +107,7 @@ export async function enumerate(
     const rec = mints.get(e.m);
     if (rec) {
       rec.source = "both";
-      if (e.t < rec.launchedAt) rec.launchedAt = e.t;
+      if (rec.launchedAt === "9999" || toMs(e.t) < toMs(rec.launchedAt)) rec.launchedAt = e.t;
     } else {
       mints.set(e.m, { mint: e.m, name: e.n, symbol: e.s, launchedAt: e.t, cgId: null, pools: [], source: "sweep" });
     }

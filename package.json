@@ -12,6 +12,7 @@
     "census": "tsx engine/run-census.ts",
     "daily": "tsx engine/run-daily.ts",
     "anchor": "tsx engine/run-anchor.ts",
+    "thread": "tsx engine/run-thread.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

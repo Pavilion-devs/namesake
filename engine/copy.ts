@@ -57,7 +57,11 @@ export function facts({ label, a, address, leaderHolders, allTime }: CopyInput):
   const top = address?.exceeds_control ? address.groups.find((g) => g.kind === "prefix+suffix") ?? address.groups[0] : undefined;
   if (top) {
     const pat = `${top.prefix ?? "…"}…${top.suffix ?? ""}`.replace(/…$/, "…");
-    out.push(`${top.mints.length} share a look-alike address (${pat}); ${address!.similar_mints} in all have look-alike addresses (${address!.control.similar_mints} in a same-size sample of unrelated tokens).`);
+    const ctrl = address!.control;
+    const ctrlNote = ctrl.draws > 1
+      ? `avg ${ctrl.similar_mints} across ${ctrl.draws} random samples of unrelated tokens${ctrl.p_value != null ? `, p=${ctrl.p_value}` : ""}`
+      : `${ctrl.similar_mints} in a same-size sample of unrelated tokens`;
+    out.push(`${top.mints.length} share a look-alike address (${pat}); ${address!.similar_mints} in all have look-alike addresses (${ctrlNote}).`);
   }
   const earlier = earlierSwarms(a);
   if (earlier.length) {

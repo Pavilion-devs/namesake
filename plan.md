@@ -22,12 +22,23 @@
 - [x] Project folder, `.gitignore`, `.env` (key verified, not committed)
 - [x] Public repo on GitHub (`Pavilion-devs/namesake`)
 - [x] Day-0 checks (§1): **GO**. See `day0/RESULTS.md`.
-- [x] Engine (§2): built in `engine/`, 24 tests, live runs on 12 Dec (sweep ~4 min/h, census 56 names in ~3 min for ~720 credits)
-- [ ] Scheduling and archive (§3): workflows written. They wait for the `COINGECKO_API_KEY` Actions secret (the user sets it).
-- [ ] Devnet memo anchor (§4): code done. The public devnet faucet refuses airdrops, so the anchor wallet needs devnet SOL.
-- [ ] Generated outputs (§5)
-- [ ] UX session, then UI (§6)
-- [ ] Package and submit (§7)
+- [x] Engine v1 (§2): built in `engine/`, 24 tests, live runs on 12 Dec (sweep ~4 min/h, census 56 names in ~3 min for ~720 credits)
+- [x] Devnet memo anchor (§4): first devnet anchor verified on-chain for `2026-12-12` (slot `532298138`)
+- [x] **Urgent — Engine v2 audit fixes (§2.5):**
+  - [x] Fix `waves.ts` / `trigger.ts` post-enumeration `established` check + `wave_context` (`in-wave` vs `older-trending-swarmed`)
+  - [x] Add `trending_not_first_rate`, `first_not_winner_no_wash_rate`, `wash_leader_rate`, and `wash_leader_volume_share` to `aggregate.ts`
+  - [x] Fix `address.ts` partial-match drop bug + 50-draw bootstrap control with empirical `p_value`
+  - [x] Add `redact.ts` display-layer slur/profanity moderation (`display_safe`, `display_label`) so UI/threads stay brand-safe while counts stay exact
+  - [x] Fix edge cases in `normalize.ts`, `client.ts`, `sweep.ts`, `enumerate.ts`
+  - [x] Add `--fixtures` keyless replay mode in `run-census.ts`
+  - [x] Add native Solana RPC forensics (`solana-forensics.ts`): Metaplex + Token-2022 TLV metadata URI matching + SPL mint/freeze authority check on look-alike & key mints
+- [x] **Urgent — Workflow hardening (§3):**
+  - [x] Harden GitHub Actions workflows (fail on exhausted push retry, remove unused anchor secret from sweep/census, add thread gen to daily)
+- [x] **Urgent — Live collection (§3):** `COINGECKO_API_KEY` and `ANCHOR_KEYPAIR_B58` Actions secrets configured; live `sweep` dispatched on 13 Dec
+- [ ] Generated outputs (§5): `thread.ts` daily X thread + Web Intent (**done**), `og.tsx` Satori cards (with UI), clip (stretch / cut first)
+- [ ] UX + UI (§6): Astro/Vercel site with **instant ticker/mint lookup**, signature burst strip-plot + address diff card, `/leaderboard`, `/index`, `/method`, `/verify`, `/embed/[slug]`
+- [ ] Mainnet anchor upgrade (optional 0.01 SOL before final submission)
+- [ ] Package and submit (§7): README with "Judges: 3-minute tour", screenshots, ≤3-min video, Earn submission by 15 Dec 18:00 UTC
 
 ---
 
@@ -103,6 +114,18 @@ Script: `day0/probe.py`. Results go in `day0/RESULTS.md`. Raw responses go in `d
 - Daily job: ~150.
 - That is ~5.5k a day, ≈105k from 13 to 31 Dec. Plus development, about 160k of 500k in total. The engine stops a run if it passes 2,500 credits.
 
+### 2.5 Audit fixes & engine v2 upgrades (13 Dec)
+
+Learned from auditing the live 12 Dec snapshot (`data/latest.json`, 56 names) and benchmarking against top Analytics incumbents (`Setae`, `SHED`, `halflife`, `afterlaunch`):
+- **Post-enumeration `established` & `wave_context`:** `trigger.ts` only saw the trending pool's `createdAt`, so older listed tokens with a newer pool (`Etchy`, `Catecoin`, `Fiona`) looked fresh. Now re-checked against the trending mint's earliest `launchedAt` across all pools, and each wave carries `wave_context`: `"in-wave" | "older-trending-swarmed" | "no-current-wave"`.
+- **Separate wash-bot leaders from genuine "first ≠ winner":** 9 of 25 fresh waves on 12 Dec had a ≤24-holder mint leading reported volume ($1.4M–$25.4M; 18.2% of total wave volume). Daily index now tracks `trending_not_first_rate`, `first_not_winner_no_wash_rate`, `wash_leader_rate`, and `wash_leader_volume_share` alongside `first_not_winner_rate`.
+- **Address mimicry + bootstrap control:** Partial prefix/suffix matches that echo a `prefix+suffix` group are no longer dropped when filtering `inBoth`; control sample upgraded from 1 draw to 50 deterministic bootstrap draws (`mean_similar`, `max_similar`, `p_value`).
+- **Display moderation (`redact.ts`):** Pump.fun launches offensive/slur names daily (`data/latest.json` and `rising.json` already caught two). Every `NameCensus` and `RisingSwarm` carries `display_safe` and `display_label` so UI cards, rising lists, OG PNGs, and generated X threads stay brand-safe while aggregate counts remain 100% honest.
+- **Native Solana RPC forensics (`solana-forensics.ts`):** Batch `getMultipleAccountsInfo` on mainnet RPC for look-alike address groups and key mints to extract Metaplex Token Metadata URIs (neutral `"shared metadata URI"` detection, zero wallet naming) and SPL Mint/Freeze authority status.
+- **Keyless `--fixtures` mode:** `npm run census -- --fixtures` replays recorded fixtures with zero API key so judges can verify end-to-end execution anytime.
+- **Instant Ticker/Mint Lookup (planned in §6 UI):** Match incumbents' interactivity with a homepage search box over census + rising + rolling 7-day sweep index (plus optional live serverless lookup).
+- **Workflow hardening:** Actions push retry now exits non-zero on failure, unused anchor secret removed from `sweep.yml`/`census.yml`, and `daily.yml` also generates `data/media/<date>/thread.{json,txt}`.
+
 ---
 
 ## 3. Scheduling and archive
@@ -168,3 +191,4 @@ Candidate stack: Astro (static) reading `data/`, hosted on Vercel. To be confirm
 ## Decisions log
 
 - 12 Dec: name **Namesake**; engine before UI; repo `Pavilion-devs/namesake` (public); memo anchor on **devnet** first, mainnet later.
+- 13 Dec: engine v2 audit pass before UI — fix post-enumeration `established` + `wave_context`, split wash-leader metrics, fix address partial-match bug + 50-draw bootstrap control, add display-layer slur redaction, add Metaplex/SPL Solana RPC forensics, add `--fixtures` keyless replay and `thread.ts`, harden GitHub Actions and turn on live secrets immediately.

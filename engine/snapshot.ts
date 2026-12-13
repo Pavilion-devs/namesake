@@ -18,10 +18,14 @@ export interface Snapshot {
 export const ATTRIBUTION = "Data by CoinGecko API · On-chain data provided by GeckoTerminal";
 
 /** Derived data only: no raw API responses are ever written to data/. */
-export function writeSnapshot(s: Snapshot): string {
+export function writeSnapshot(s: Snapshot, outFile?: string): string {
+  if (outFile) {
+    writeJson(outFile, s, false);
+    return outFile;
+  }
   const file = join(DATA, "census", s.run.at.slice(0, 10), `${s.run.at.slice(11, 13)}${s.run.at.slice(14, 16)}.json`);
-  writeJson(file, s);
-  writeJson(join(DATA, "latest.json"), s);
+  writeJson(file, s, false);
+  writeJson(join(DATA, "latest.json"), s, false);
   return file;
 }
 

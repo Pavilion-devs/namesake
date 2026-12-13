@@ -31,10 +31,13 @@ describe("listing states", () => {
   it("listed-in-wave", () => {
     const a = analyse([rec("A", "2026-12-11T00:00:00Z", 100), rec("L1", "2026-12-11T01:00:00Z", 50, "x-listed")], "A", plat, now);
     expect(a.listing.state).toBe("listed-in-wave");
+    expect(a.wave_context).toBe("in-wave");
   });
   it("listed-older-active when the older listed token still trades", () => {
     const a = analyse([rec("L1", "2026-02-01T00:00:00Z", 5_000_000, "x-listed"), rec("A", "2026-12-11T00:00:00Z", 100)], "L1", plat, now);
     expect(a.listing.state).toBe("listed-older-active");
+    expect(a.wave_context).toBe("older-trending-swarmed");
+    expect(a.trending_launched_at).toBe("2026-02-01T00:00:00Z");
     expect(a.current!.trending.rank).toBeNull();
   });
   it("no-listed-mint, and a cg id pointing at another address does not count", () => {
@@ -44,6 +47,7 @@ describe("listing states", () => {
   it("no current wave when the last launch is older than 7 days", () => {
     const a = analyse([rec("A", "2026-11-01T00:00:00Z", 100)], "A", plat, now);
     expect(a.current).toBeNull();
+    expect(a.wave_context).toBe("no-current-wave");
   });
   it("splits on pauses longer than 7 days only", () => {
     const w = splitWaves([rec("A", "2026-12-01T00:00:00Z"), rec("B", "2026-12-07T00:00:00Z"), rec("C", "2026-12-15T00:00:01Z")]);

@@ -48,9 +48,9 @@ export async function fetchTriggers(cg: CoinGecko, now: string): Promise<Trigger
         });
       } else {
         if (!t.mints.includes(r.mint)) t.mints.push(r.mint);
-        if (r.mint === t.topMint && r.createdAt && (!t.poolCreatedAt || r.createdAt < t.poolCreatedAt)) t.poolCreatedAt = r.createdAt;
+        if (r.mint === t.topMint && r.createdAt && (!t.poolCreatedAt || toMs(r.createdAt) < toMs(t.poolCreatedAt))) t.poolCreatedAt = r.createdAt;
         t.cgId ??= r.cgId;
-        if (seen[r.mint] < t.firstTrendedAt) t.firstTrendedAt = seen[r.mint];
+        if (toMs(seen[r.mint]) < toMs(t.firstTrendedAt)) t.firstTrendedAt = seen[r.mint];
       }
     }
   }

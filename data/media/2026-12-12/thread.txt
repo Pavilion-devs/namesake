@@ -1,0 +1,35 @@
+--- 1/5 ---
+Solana Namesake Census (2026-12-12):
+
+296 tokens named MOONCAT launched on Solana since 6 Dec. The only MOONCAT listed on CoinGecko is an older token from Jun 2025 with little trading. 88 launched within a single hour.
+
+Search pages read: 34 · agreement with the hourly sweep: 100%. Volume is as reported and may include wash trading.
+
+--- 2/5 ---
+Across 27 fresh trending Solana names on 2026-12-12:
+• 93% had ≥5 same-name tokens (median wave: 57)
+• 88% of waves saw a later launch lead reported volume (median rank: 20)
+
+--- 3/5 ---
+Address-similarity signal in MOONCAT:
+4 tokens share 4Hn2…xP7a; 13 in all match another wave mint (0 in a same-size sample of unrelated launches).
+
+--- 4/5 ---
+Listing gap on 2026-12-12:
+• 72% of fresh waves had no CoinGecko-listed mint in the wave
+• 99% of reported wave volume sat in unlisted tokens
+
+Largest waves:
+1. Jimmy Rustles ($JIMMY): ≥392
+2. TwoStrangers ($TWO): ≥365
+3. Quantum Pepe ($QEPE): ≥334
+
+--- 5/5 ---
+Every count is a floor with search depth and hourly-sweep overlap published.
+
+Full census: https://github.com/Pavilion-devs/namesake
+Anchored on Solana: https://solscan.io/tx/4RV7fafHZmCDvKVi3R1ieGPe6UmLFpQqfeoEvmUV22NZcYnZrzh9Q21Z9JFzeAFQD7bTUcMoo34E2SyuqtSZZVHM?cluster=devnet
+
+Data by CoinGecko API · On-chain data provided by GeckoTerminal
+
+X intent: https://x.com/intent/tweet?text=Solana%20Namesake%20Census%20(2026-12-12)%3A%0A%0A296%20tokens%20named%20MOONCAT%20launched%20on%20Solana%20since%206%20Dec.%20The%20only%20MOONCAT%20listed%20on%20CoinGecko%20is%20an%20older%20token%20from%20Jun%202025%20with%20little%20trading.%2088%20launched%20within%20a%20single%20hour.%0A%0ASearch%20pages%20read%3A%2034%20%C2%B7%20agreement%20with%20the%20hourly%20sweep%3A%20100%25.%20Volume%20is%20as%20reported%20and%20may%20include%20wash%20trading.

@@ -21,13 +21,27 @@ describe("address similarity", () => {
     const g = similarGroups(["4Hn2aaaxP7a", "4hn2bbbxp7a"], vanity, { trending: "4HN2zzzXP7A" });
     expect(g[0].echoes).toEqual(["trending"]);
   });
-  it("control sample is deterministic", () => {
-    const pool = Array.from({ length: 200 }, (_, i) => `M${i.toString(36).padStart(6, "0")}zzz${i}`);
+  it("captures a single extra mint matching a prefix+suffix group instead of dropping it", () => {
+    const g = similarGroups(
+      ["4Hn2aaaxP7a", "4Hn2bbbxP7a", "4Hn2cccxP7a", "4Hn2dddZZZZ", "AAAAeeexP7a"],
+      vanity,
+    );
+    const similar = new Set(g.flatMap((x) => x.mints));
+    expect(similar.size).toBe(5);
+    expect(g.find((x) => x.kind === "prefix")?.extends_full).toBe(true);
+    expect(g.find((x) => x.kind === "suffix")?.extends_full).toBe(true);
+  });
+  it("bootstrap control is deterministic and computes p-value", () => {
+    const pool = Array.from({ length: 200 }, (_, i) => `${(100000 + i * 7919).toString(36)}mid${(100000 + i * 104729).toString(36)}`);
     const a = addressAnalysis(["4Hn2aaaxP7a", "4Hn2bbbxP7a"], vanity, {}, pool, "seed");
     const b = addressAnalysis(["4Hn2aaaxP7a", "4Hn2bbbxP7a"], vanity, {}, pool, "seed");
     expect(a.control).toEqual(b.control);
+    expect(a.control.draws).toBe(50);
     expect(a.similar_mints).toBe(2);
     expect(a.exceeds_control).toBe(false); // 2 look-alikes is below the reporting bar
+    const strong = addressAnalysis(["4Hn2aaaxP7a", "4Hn2bbbxP7a", "4Hn2cccxP7a", "4Hn2dddxP7a"], vanity, {}, pool, "seed");
+    expect(strong.exceeds_control).toBe(true);
+    expect(strong.control.p_value).toBeLessThanOrEqual(0.05);
   });
 });
 

@@ -62,7 +62,11 @@ export function isListed(m: MintRecord, platform: Map<string, string>): { listed
   return { listed: addr === m.mint, platformMatch: addr === m.mint };
 }
 
+export type WaveContext = "in-wave" | "older-trending-swarmed" | "no-current-wave";
+
 export interface WaveAnalysis {
+  wave_context: WaveContext;
+  trending_launched_at: string | null;
   waves: WaveSummary[];
   current: null | {
     start: string;
@@ -91,7 +95,9 @@ export function analyse(
   platform: Map<string, string>,
   now: number,
 ): WaveAnalysis {
-  const sorted = [...all].filter((m) => m.launchedAt && m.launchedAt !== "9999").sort((a, b) => a.launchedAt.localeCompare(b.launchedAt) || a.mint.localeCompare(b.mint));
+  const sorted = [...all]
+    .filter((m) => m.launchedAt && m.launchedAt !== "9999" && Number.isFinite(toMs(m.launchedAt)))
+    .sort((a, b) => toMs(a.launchedAt) - toMs(b.launchedAt) || a.mint.localeCompare(b.mint));
   const waves = splitWaves(sorted);
   const summaries: WaveSummary[] = waves.map((w) => ({
     start: w[0].launchedAt,
@@ -103,6 +109,8 @@ export function analyse(
   const isCurrent = last && now - toMs(last[last.length - 1].launchedAt) <= CFG.wave.recentDays * 86_400_000;
   const cur = isCurrent ? last : null;
   const curIdx = isCurrent ? waves.length - 1 : -1;
+  const trendingRec = sorted.find((m) => m.mint === trendingMint);
+  const trendingLaunchedAt = trendingRec?.launchedAt ?? null;
 
   const listedFlags = new Map(sorted.map((m) => [m.mint, isListed(m, platform)]));
   const rankOf = new Map(cur ? cur.map((m, i) => [m.mint, i + 1]) : []);
@@ -141,13 +149,13 @@ export function analyse(
       source: m.source,
     }));
 
-  if (!cur) return { waves: summaries, current: null, listing, mints };
+  if (!cur) return { wave_context: "no-current-wave", trending_launched_at: trendingLaunchedAt, waves: summaries, current: null, listing, mints };
 
   const gaps = cur.slice(1).map((m, i) => (toMs(m.launchedAt) - toMs(cur[i].launchedAt)) / 1000);
   const leaderRec = waveVol > 0 ? pick(cur) : null;
   const tp = leaderRec ? topPool(leaderRec) : undefined;
-  const trendingRec = sorted.find((m) => m.mint === trendingMint);
   const share = (ms: MintRecord[]) => (waveVol > 0 ? round(ms.reduce((s, m) => s + mintVolume(m), 0) / waveVol, 4) : null);
+  const waveContext: WaveContext = rankOf.has(trendingMint) ? "in-wave" : "older-trending-swarmed";
 
   const ageCut = now - CFG.exit.minAgeHours * 3_600_000;
   const eligible = cur.filter((m) => toMs(m.launchedAt) <= ageCut && m.pools.length);
@@ -155,6 +163,8 @@ export function analyse(
   const gone = eligible.filter((m) => m.pools.every((p) => !BONDING_DEXES.has(p.dex ?? "")) && mintReserve(m) < CFG.exit.goneReserveUsd);
 
   return {
+    wave_context: waveContext,
+    trending_launched_at: trendingLaunchedAt,
     waves: summaries,
     current: {
       start: cur[0].launchedAt,

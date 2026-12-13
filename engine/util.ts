@@ -9,9 +9,9 @@ export function readJson<T>(path: string, fallback: T): T {
   return JSON.parse(readFileSync(path, "utf8")) as T;
 }
 
-export function writeJson(path: string, value: unknown): void {
+export function writeJson(path: string, value: unknown, pretty = true): void {
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, JSON.stringify(value, null, 1) + "\n");
+  writeFileSync(path, (pretty ? JSON.stringify(value, null, 1) : JSON.stringify(value)) + "\n");
 }
 
 /** Stable JSON: object keys sorted recursively. Used for hashing/anchoring. */

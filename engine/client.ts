@@ -55,7 +55,7 @@ export class CoinGecko {
     this.concurrency = opts.concurrency ?? CFG.api.concurrency;
     this.logFile = opts.logFile ?? join(ROOT, "logs", `calls-${isoNow().slice(0, 10)}.log`);
     if (!this.key && !opts.replayDir) throw new Error("COINGECKO_API_KEY is not set (or pass replayDir)");
-    mkdirSync(resolve(this.logFile, ".."), { recursive: true });
+    if (!opts.replayDir || opts.logFile) mkdirSync(resolve(this.logFile, ".."), { recursive: true });
   }
 
   static requestId(path: string, params: Params = {}): string {
@@ -92,6 +92,7 @@ export class CoinGecko {
     const url = `${CFG.api.base}${path}${qs ? `?${qs}` : ""}`;
     let lastErr: unknown;
     for (let attempt = 0; attempt <= CFG.api.maxRetries; attempt++) {
+      if (this.credits >= this.budget) throw new BudgetExceeded(this.credits, this.budget);
       await this.acquire();
       let status = 0;
       let text = "";
@@ -111,7 +112,14 @@ export class CoinGecko {
       this.credits++; // every request counts, including errors
       appendFileSync(this.logFile, `${isoNow()}\t${status}\t${Date.now() - t0}ms\t${path}${qs ? `?${qs}` : ""}\n`);
       if (status === 200) {
-        const body = JSON.parse(text);
+        let body: unknown;
+        try {
+          body = JSON.parse(text);
+        } catch (e) {
+          lastErr = new ApiError(status, path, `invalid JSON: ${(e as Error).message}`);
+          await sleep(Math.min(30_000, 1000 * 2 ** attempt));
+          continue;
+        }
         if (this.opts.recordDir) {
           mkdirSync(this.opts.recordDir, { recursive: true });
           writeFileSync(join(this.opts.recordDir, `${id}.json`), JSON.stringify({ path, params, body }));

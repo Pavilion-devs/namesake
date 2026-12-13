@@ -46,7 +46,7 @@ export const CFG = {
   listing: { inactiveShare: 0.01 }, // older listed namesake with < 1% of wave volume = inactive
   exit: { dormantVolumeUsd: 100, goneReserveUsd: 100, minAgeHours: 24 },
   wash: { maxHoldersForFlag: 50, minVolumeForFlag: 1_000_000, tradesPerTraderFlag: 100 },
-  address: { prefixLen: 4, suffixLen: 4, vanityMinShare: 0.001, vanityPrefixLen: 3 },
+  address: { prefixLen: 4, suffixLen: 4, vanityMinShare: 0.001, vanityPrefixLen: 3, controlDraws: 50, maxPValue: 0.05 },
   floor: { minOverlap: 0.95, minOverlapSample: 10 }, // exact count only if search ran out AND ≥10 sweep-window tokens agree ≥95%
 };
 

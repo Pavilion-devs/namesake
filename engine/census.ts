@@ -5,10 +5,12 @@ import { enumerate, Enumeration } from "./enumerate.js";
 import { poolsMulti, TokenFacts, tokenFacts } from "./enrich.js";
 import { headline, facts, METHOD_NOTE } from "./copy.js";
 import { assertNeutral } from "./policy.js";
+import { displaySafety } from "./redact.js";
 import { slugFor } from "./normalize.js";
+import { inspectMintsOnChain, WaveSolanaForensics } from "./solana-forensics.js";
 import type { IndexEntry, Interval } from "./sweep.js";
 import type { Trigger } from "./trigger.js";
-import { analyse, attachFacts, WaveAnalysis } from "./waves.js";
+import { analyse, attachFacts, WaveAnalysis, WaveContext } from "./waves.js";
 import { round, toMs } from "./util.js";
 
 export interface NameCensus {
@@ -16,6 +18,9 @@ export interface NameCensus {
   name: string;
   symbol: string;
   label: string;
+  display_safe?: boolean;
+  display_label?: string;
+  wave_context?: WaveContext;
   headline: string;
   facts: string[];
   method_note: string;
@@ -25,6 +30,7 @@ export interface NameCensus {
   current: WaveAnalysis["current"];
   listing: WaveAnalysis["listing"];
   address: AddressResult | null;
+  solana_forensics?: WaveSolanaForensics | null;
   wash: { leader_holders: number | null; leader_trades_per_trader_24h: number | null; flagged: boolean; reason: string | null };
   enumeration: { queries: Enumeration["queries"]; pages: number; depth: "full" | "shallow"; overlap: Omit<Enumeration["overlap"], "window">; budget_hit: boolean };
   mints: WaveAnalysis["mints"];
@@ -42,6 +48,8 @@ export interface CensusContext {
   vanityPrefixes: Set<string>;
   controlPool: string[]; // all sweep mints (sampled per name, excluding that name)
   platform: Map<string, string>;
+  /** Set false to skip mainnet RPC forensics (e.g. --fixtures / offline tests). */
+  solanaRpc?: boolean;
 }
 
 export async function censusOne(ctx: CensusContext, t: Trigger): Promise<NameCensus> {
@@ -65,7 +73,14 @@ export async function censusOne(ctx: CensusContext, t: Trigger): Promise<NameCen
   }
 
   const all = [...en.mints.values()];
-  const a = analyse(all, t.topMint, ctx.platform, toMs(now));
+  const nowMs = toMs(now);
+  const a = analyse(all, t.topMint, ctx.platform, nowMs);
+
+  // Re-evaluate `established` using the trending mint's true earliest launch time across all pools.
+  const minAge = CFG.established.minAgeDays * 86_400_000;
+  const trendingListed = Boolean(t.cgId) || a.listing.mint === t.topMint;
+  const established =
+    t.established || (trendingListed && !!a.trending_launched_at && nowMs - toMs(a.trending_launched_at) > minAge);
 
   // Token facts for the few mints a card talks about.
   const keyMints = [...new Set([a.current?.leader?.mint, t.topMint, a.listing.mint].filter(Boolean) as string[])];
@@ -87,6 +102,18 @@ export async function censusOne(ctx: CensusContext, t: Trigger): Promise<NameCen
     );
   }
 
+  // Native Solana RPC forensics (Token-2022 TLV / Metaplex metadata URIs + authority flags)
+  // Run on waves with look-alike address findings or large fresh waves (≥50 mints) for key mints.
+  let solanaForensics: WaveSolanaForensics | null = null;
+  if (ctx.solanaRpc !== false && a.current) {
+    const inspectList = address?.exceeds_control
+      ? [...new Set([...address.groups.flatMap((g) => g.mints), ...keyMints])]
+      : !established && a.current.n >= 50
+        ? keyMints
+        : [];
+    if (inspectList.length) solanaForensics = await inspectMintsOnChain(inspectList);
+  }
+
   const naturalStop = en.queries.every((q) => q.stop === "no_new_same_name" || q.stop === "empty_page");
   const agreed = en.overlap.ratio != null && en.overlap.ratio >= CFG.floor.minOverlap && en.overlap.both >= CFG.floor.minOverlapSample;
   const isFloor = !naturalStop || !agreed || depth === "shallow";
@@ -104,12 +131,19 @@ export async function censusOne(ctx: CensusContext, t: Trigger): Promise<NameCen
   };
 
   const label = labelFor(t.name, t.symbol);
+  const safety = displaySafety(t.name, t.symbol, label);
   const pages = en.queries.reduce((s, q) => s + q.pages, 0);
   const ci = { label, floor: isFloor, allTime: all.length, a, address, leaderHolders: lh };
   const h = headline(ci);
   const f = facts(ci);
+  if (solanaForensics && address?.exceeds_control && solanaForensics.shared_metadata_hosts.length) {
+    const topHost = solanaForensics.shared_metadata_hosts[0];
+    if (topHost.count >= 3) {
+      f.push(`On Solana mainnet, ${topHost.count} of ${solanaForensics.mints_checked} inspected wave mints point to metadata on ${topHost.host}.`);
+    }
+  }
   const note = METHOD_NOTE(isFloor, pages, en.overlap.ratio == null ? null : round(en.overlap.ratio, 3));
-  assertNeutral([h, ...f, note], [t.name, t.symbol, label]);
+  assertNeutral([h, ...f, note], [t.name, t.symbol, label, safety.display_label]);
 
   const { window: _w, ...overlap } = en.overlap;
   return {
@@ -117,15 +151,18 @@ export async function censusOne(ctx: CensusContext, t: Trigger): Promise<NameCen
     name: t.name,
     symbol: t.symbol,
     label,
+    ...safety,
+    wave_context: a.wave_context,
     headline: h,
     facts: f,
     method_note: note,
-    trending: { rank: t.rank, mint: t.topMint, mints: t.mints, first_trended_at: t.firstTrendedAt, established: t.established },
+    trending: { rank: t.rank, mint: t.topMint, mints: t.mints, first_trended_at: t.firstTrendedAt, established },
     counts: { all_time: all.length, current_wave: a.current?.n ?? 0, is_floor: isFloor, same_ticker: en.sameTicker, related: en.related },
     waves: a.waves,
     current: a.current,
     listing: a.listing,
     address,
+    solana_forensics: solanaForensics,
     wash,
     enumeration: { queries: en.queries, pages, depth, overlap: { ...overlap, ratio: overlap.ratio == null ? null : round(overlap.ratio, 3) }, budget_hit: en.budgetHit },
     mints: a.mints,
