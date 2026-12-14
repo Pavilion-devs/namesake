@@ -148,12 +148,18 @@ abbr[title] {
   border-bottom: 1px solid var(--border);
 }
 
+/* Three columns so the nav sits exactly in the centre: logo | nav | search */
 .topbar-inner {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 16px;
   min-height: 64px;
   padding: 8px 0;
+}
+
+.topbar-inner > .brand {
+  justify-self: start;
 }
 
 .brand {
@@ -210,7 +216,7 @@ abbr[title] {
 }
 
 .topbar-right {
-  margin-left: auto;
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -245,7 +251,7 @@ abbr[title] {
 /* Header Search */
 .lookup-wrap {
   position: relative;
-  width: 270px;
+  width: 210px;
 }
 
 .lookup-input-box {
@@ -865,15 +871,33 @@ table.data-table.sticky-first tbody tr:hover td:first-child {
   }
 }
 
+/* Not enough room for a centred nav plus the Solana pill: drop the pill (Verify is in the nav) */
+@media (max-width: 1220px) {
+  .topbar-right .anchor-pill {
+    display: none;
+  }
+}
+
+/* Too narrow for the centred nav: logo left, search + menu right */
+@media (max-width: 940px) {
+  .topbar-inner {
+    display: flex;
+    justify-content: space-between;
+  }
+  .topbar-inner > .nav-pills {
+    display: none;
+  }
+  .menu-btn {
+    display: inline-flex;
+  }
+}
+
 @media (max-width: 980px) {
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .two-col {
     grid-template-columns: 1fr;
-  }
-  .lookup-wrap {
-    width: 210px;
   }
 }
 

@@ -2,7 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import Icon from "../components/Icon.astro";
 import Attribution from "../components/Attribution.astro";
-import { fmtDateShort, fmtPct, fmtUsd, getSiteData, listingMeta, ordinal, safeName } from "../lib/data";
+import { fmtDateShort, fmtDateTime, fmtPct, fmtUsd, getSiteData, listingMeta, ordinal, safeName } from "../lib/data";
 
 const data = getSiteData();
 const dates = data.dates;
@@ -36,6 +36,8 @@ const datePayloads = dates.map((d) => {
     .sort((a, b) => b.n - a.n);
   return { date: d, at: snap.run.at, rows };
 });
+
+const rising = data.risingSafe.slice(0, 8);
 
 const defaultPayload = datePayloads[0];
 const initialRows = defaultPayload.rows.filter((r) => !r.established && r.n >= 5);
@@ -156,6 +158,39 @@ const maxN = Math.max(1, ...initialRows.map((r) => r.n));
     </div>
     <Attribution methodNote="Click any token name to open its full census card, Solscan links, and shareable PNG." />
   </section>
+
+  {
+    rising.length > 0 && (
+      <section class="card reveal" style="--d:2;margin-top:14px;" id="forming-now">
+        <h2 class="h2">Forming now</h2>
+        <p class="caption" style="margin:4px 0 14px;">
+          Same-name waves that launched in the last {data.risingRaw.window_hours} hours and are not trending yet. From the hourly sweep of {fmtDateTime(data.risingRaw.at)}.
+        </p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Token name</th>
+                <th>Tokens so far</th>
+                <th>Busiest hour</th>
+                <th>First seen</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rising.map((r) => (
+                <tr>
+                  <td style="font-weight:600;">{r.display_label}</td>
+                  <td class="mono" style="font-weight:600;">{r.count}</td>
+                  <td class="mono">{r.per_hour_peak}/hr</td>
+                  <td class="mono" style="color:var(--ink-2);">{fmtDateTime(r.first)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )
+  }
 
   <script id="lb-data" type="application/json" set:html={JSON.stringify(datePayloads)}></script>
 </Layout>

@@ -207,50 +207,46 @@ const sharedLines: { label: string; key: keyof typeof latest; color: string; das
     <Attribution methodNote="Hollow dots mark today's in-progress census before the 00:45 UTC daily close." />
   </section>
 
-  {/* Auto-Generated Daily Threads */}
-  <section id="daily-thread" class="card reveal" style="--d:3">
-    <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px;">
-      <div>
-        <h2 class="h2">Auto-written daily X threads</h2>
-        <p class="caption" style="margin:3px 0 0;">Built from templates and census numbers only (no LLM wording), checked by our neutral-language lint.</p>
-      </div>
-    </div>
-
-    <div class="two-col">
-      {
-        data.threads.map((th) => (
-          <div style="background:var(--surface-subtle);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
-              <span class="mono" style="font-weight:600;font-size:14px;">{th.date} ({th.tweets.length} posts)</span>
-              <div style="display:flex;gap:6px;">
-                <button
-                  type="button"
-                  class="btn btn-sm"
-                  data-copy={th.tweets.map((t, i) => `${i + 1}/${th.tweets.length}\n${t}`).join("\n\n")}
-                >
-                  <Icon name="copy" size={13} />
-                  Copy all
-                </button>
-                <a href={th.x_intent_url} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
-                  <Icon name="share" size={13} />
-                  Post to X
-                </a>
-              </div>
-            </div>
-
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              {th.tweets.map((tw, idx) => (
-                <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 13px;font-size:13.5px;white-space:pre-line;color:var(--ink);line-height:1.5;">
-                  <span class="mono caption" style="display:block;margin-bottom:4px;font-size:12px;">
-                    {idx + 1} / {th.tweets.length}
-                  </span>
-                  {tw}
-                </div>
-              ))}
-            </div>
-          </div>
-        ))
-      }
-    </div>
-  </section>
+  {/* Daily X thread: one line, not the whole thread */}
+  {
+    data.threads[0] && (
+      <section class="thread-line reveal" style="--d:3" id="daily-thread">
+        <p style="margin:0;">
+          Each day's numbers are also written up as a ready-to-post X thread ({data.threads[0].tweets.length} posts, template-written, no AI).
+          Latest: <strong>{fmtDateShort(data.threads[0].date)}</strong>.
+        </p>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button
+            type="button"
+            class="btn btn-sm"
+            data-copy={data.threads[0].tweets.map((t, i) => `${i + 1}/${data.threads[0].tweets.length}\n${t}`).join("\n\n")}
+          >
+            <Icon name="copy" size={13} />
+            Copy thread
+          </button>
+          <a href={data.threads[0].x_intent_url} target="_blank" rel="noopener noreferrer" class="btn btn-sm">
+            <Icon name="share" size={13} />
+            Post first to X
+          </a>
+        </div>
+      </section>
+    )
+  }
 </Layout>
+
+<style>
+  .thread-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+</style>

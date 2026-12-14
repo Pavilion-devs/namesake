@@ -18,5 +18,7 @@ reports/
 scratch/
 day0/raw/
 logs/
+.claude/
+ui-fix-list.md
 
 .DS_Store
