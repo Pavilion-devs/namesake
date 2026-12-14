@@ -1,0 +1,200 @@
+---
+interface Props {
+  name:
+    | "logo"
+    | "search"
+    | "shield-check"
+    | "layers"
+    | "activity"
+    | "alert"
+    | "flame"
+    | "arrow-up-right"
+    | "download"
+    | "code"
+    | "share"
+    | "copy"
+    | "check"
+    | "clock"
+    | "fingerprint"
+    | "chart"
+    | "book"
+    | "trophy"
+    | "sparkles"
+    | "external";
+  size?: number;
+  class?: string;
+}
+const { name, size = 16, class: cls = "" } = Astro.props;
+---
+
+{
+  name === "logo" && (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" class={cls} aria-hidden="true">
+      <circle cx="9.5" cy="12" r="5.5" stroke="currentColor" stroke-width="2.1" />
+      <circle cx="14.5" cy="12" r="5.5" stroke="currentColor" stroke-width="2.1" opacity="0.65" />
+      <circle cx="12" cy="12" r="2" fill="currentColor" />
+    </svg>
+  )
+}
+{
+  name === "search" && (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true">
+      <circle cx="11" cy="11" r="7.5" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+  )
+}
+{
+  name === "shield-check" && (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true">
+      <path d="M12 2.5 4.5 5.5v6c0 5 3.3 8.8 7.5 10 4.2-1.2 7.5-5 7.5-10v-6L12 2.5Z" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
+  )
+}
+{
+  name === "layers" && (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true">
+      <path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" />
+      <path d="m3 12 9 4.5 9-4.5" />
+      <path d="m3 16.5 9 4.5 9-4.5" />
+    </svg>
+  )
+}
+{
+  name === "activity" && (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true">
+      <path d="M3 12h4l2.5-7 5 14 2.5-7h4" />
+    </svg>
+  )
+}
+{
+  name === "alert" && (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true">
+      <path d="m10.3 3.9-7.8 13.5A2 2 0 0 0 4.2 20h15.6a2 2 0 0 0 1.7-2.6L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+      <path d="M12 9v4" />
+      <path d="M12 17h.01" />
+    </svg>
+  )
+}
+{
+  name === "flame" && (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true">
+      <path d="M12 3q1.5 4 4.5 6.5A6.5 6.5 0 1 1 6 14.5c0-2.5 1.3-4.6 3-6.2.3 1.7 1.4 2.7 2.4 2.7C11.7 8.5 11.4 5.5 12 3Z" />
+    </svg>
+  )
+}
+{
+  name === "arrow-up-right" && (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true">
+      <path d="M7 17 17 7" />
+      <path d="M8 7h9v9" />
+    </svg>
+  )
+}
+{
+  name === "download" && (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true">
+      <path d="M12 4v11" />
+      <path d="m7 11 5 5 5-5" />
+      <path d="M5 19h14" />
+    </svg>
+  )
+}
+{
+  name === "code" && (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true">
+      <path d="m8 8-4 4 4 4" />
+      <path d="m16 8 4 4-4 4" />
+      <path d="m14 5-4 14" />
+    </svg>
+  )
+}
+{
+  name === "share" && (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true">
+      <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" />
+      <path d="m16 6-4-4-4 4" />
+      <path d="M12 2v13" />
+    </svg>
+  )
+}
+{
+  name === "copy" && (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true">
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </svg>
+  )
+}
+{
+  name === "check" && (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true">
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </svg>
+  )
+}
+{
+  name === "clock" && (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  )
+}
+{
+  name === "fingerprint" && (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true">
+      <path d="M12 10a2 2 0 0 0-2 2c0 1.8-.3 4-1 5.5" />
+      <path d="M14 13.5c0 2-.5 4.2-1.5 6" />
+      <path d="M7.5 11.5a4.5 4.5 0 0 1 9 0c0 2.6-.4 5.4-1.5 7.5" />
+      <path d="M5 11a7 7 0 0 1 14 0c0 2.5-.3 4.8-1 6.8" />
+      <path d="M12 2.5a9.5 9.5 0 0 0-9.5 9.5c0 2 .3 3.8.8 5.2" />
+    </svg>
+  )
+}
+{
+  name === "chart" && (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true">
+      <path d="M4 19V5" />
+      <path d="M4 19h16" />
+      <path d="m7 15 4-4 3 2.5 5-6" />
+    </svg>
+  )
+}
+{
+  name === "book" && (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true">
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5v-12Z" />
+      <path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20" />
+    </svg>
+  )
+}
+{
+  name === "trophy" && (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true">
+      <path d="M8 21h8" />
+      <path d="M12 17v4" />
+      <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+      <path d="M7 6H4v2a3 3 0 0 0 3 3" />
+      <path d="M17 6h3v2a3 3 0 0 1-3 3" />
+    </svg>
+  )
+}
+{
+  name === "sparkles" && (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true">
+      <path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z" />
+      <path d="M19 3v3M20.5 4.5h-3" />
+    </svg>
+  )
+}
+{
+  name === "external" && (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class={cls} aria-hidden="true">
+      <path d="M15 3h6v6" />
+      <path d="M10 14 21 3" />
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    </svg>
+  )
+}

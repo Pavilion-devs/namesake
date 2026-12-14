@@ -1,0 +1,56 @@
+---
+import "../../styles/global.css";
+import Icon from "../../components/Icon.astro";
+import BurstChart from "../../components/BurstChart.astro";
+import Attribution from "../../components/Attribution.astro";
+import { fmtDateShort, getSiteData, listingMeta, type WaveRecord } from "../../lib/data";
+
+export function getStaticPaths() {
+  const data = getSiteData();
+  return data.allWaves
+    .filter((w) => w.displaySafe)
+    .map((w) => ({
+      params: { slug: w.slug },
+      props: { wave: w },
+    }));
+}
+
+interface Props {
+  wave: WaveRecord;
+}
+
+const { wave } = Astro.props;
+const c = wave.census;
+const cur = c.current;
+const lm = listingMeta(c.listing.state);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{wave.displayLabel} — Namesake Embed</title>
+  </head>
+  <body style="background:transparent;padding:8px;">
+    <div class="card" style="padding:14px 16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <a href={`/n/${wave.slug}`} target="_blank" rel="noopener" class="brand" style="font-size:13.5px;">
+          <span class="brand-mark" style="width:22px;height:22px;border-radius:6px;"><Icon name="logo" size={13} /></span>
+          <span>Namesake</span>
+        </a>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class={`badge badge-${lm.tone}`}>{lm.short}</span>
+          <span class="mono" style="font-size:11px;color:var(--ink-3);">{fmtDateShort(wave.date)}</span>
+        </div>
+      </div>
+
+      <a href={`/n/${wave.slug}`} target="_blank" rel="noopener" style="display:block;font-size:15px;font-weight:700;letter-spacing:-0.02em;line-height:1.25;margin-bottom:8px;">
+        {c.headline}
+      </a>
+
+      {cur && <BurstChart census={c} compact={true} id={`emb-${wave.slug}`} />}
+      <Attribution compact={true} methodNote={`${c.enumeration.pages} pages · ${c.counts.is_floor ? "Floor" : "Exact"}`} />
+    </div>
+  </body>
+</html>

@@ -1,0 +1,408 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Icon from "../components/Icon.astro";
+import BurstChart from "../components/BurstChart.astro";
+import AddressPanel from "../components/AddressPanel.astro";
+import Attribution from "../components/Attribution.astro";
+import { fmtDateShort, fmtPct, fmtUsd, getSiteData, listingMeta, safeName } from "../lib/data";
+
+const data = getSiteData();
+const pt = data.livePoint;
+const freshWaves = data.latest.names
+  .filter((n) => !n.trending.established && n.current && safeName(n).safe)
+  .sort((a, b) => (b.current?.n ?? 0) - (a.current?.n ?? 0));
+
+// Build spotlight switcher: top 4 live waves + latest archive lookalike wave (e.g. MOONCAT) if not already in top 4
+const spotlightWaves = freshWaves.slice(0, 4).map((c) => ({
+  slug: c.slug,
+  label: safeName(c).label,
+  census: c,
+  date: data.latest.run.at.slice(0, 10),
+  tag: c.address?.exceeds_control ? "Look-alike" : c.wash.flagged ? "Wash leader" : c.listing.state === "listed-in-wave" ? "Listed" : "Unlisted",
+  isArchive: false,
+}));
+
+const latestLookalike = data.lookalikeWaves[0] ?? null;
+if (latestLookalike && !spotlightWaves.some((w) => w.slug === latestLookalike.slug)) {
+  spotlightWaves.push({
+    slug: latestLookalike.slug,
+    label: latestLookalike.displayLabel,
+    census: latestLookalike.census,
+    date: latestLookalike.date,
+    tag: `Look-alike · ${fmtDateShort(latestLookalike.date)}`,
+    isArchive: true,
+  });
+}
+
+const defaultSpotlight = spotlightWaves[0];
+const maxN = Math.max(1, ...freshWaves.map((n) => n.current?.n ?? 0));
+const latestThread = data.threads[0] ?? null;
+const risingTop = data.risingSafe.slice(0, 5);
+const maxRising = Math.max(1, ...risingTop.map((r) => r.count));
+---
+
+<Layout title="Namesake — Solana Same-Name Token Census" activeNav="today">
+  {/* Hero KPI Bento Row — Direction B */}
+  <section class="kpi-grid" aria-label="Today's census metrics">
+    <div class="card card-forest kpi-card reveal" style="--d:0">
+      <div class="kpi-top">
+        <span class="kpi-label">Swarm Rate</span>
+        <span class="kpi-icon"><Icon name="layers" size={15} /></span>
+      </div>
+      <div class="kpi-val" data-countup={Math.round((pt.swarm_rate ?? 0) * 100)} data-suffix="%">
+        {fmtPct(pt.swarm_rate)}
+      </div>
+      <div class="kpi-sub muted">
+        {freshWaves.filter((n) => (n.current?.n ?? 0) >= 5).length} of {pt.names_tracked} fresh trending names ≥5 copies
+      </div>
+    </div>
+
+    <div class="card kpi-card reveal" style="--d:1">
+      <div class="kpi-top">
+        <span class="kpi-label">Median Wave</span>
+        <span class="kpi-icon"><Icon name="activity" size={15} /></span>
+      </div>
+      <div class="kpi-val" data-countup={pt.median_wave_size ?? 0}>
+        {pt.median_wave_size ?? "—"}
+      </div>
+      <div class="kpi-sub">Up to {freshWaves[0]?.counts.is_floor ? "≥" : ""}{freshWaves[0]?.current?.n ?? 0} same-name tokens</div>
+    </div>
+
+    <div class="card kpi-card reveal" style="--d:2">
+      <div class="kpi-top">
+        <span class="kpi-label">Unlisted Volume</span>
+        <span class="kpi-icon"><Icon name="shield-check" size={15} /></span>
+      </div>
+      <div class="kpi-val" data-countup={Number(((pt.unlisted_share ?? 0) * 100).toFixed(1))} data-dp="1" data-suffix="%">
+        {fmtPct(pt.unlisted_share, 1)}
+      </div>
+      <div class="kpi-sub">{fmtPct(pt.no_listed_rate)} of waves have no CoinGecko listing</div>
+    </div>
+
+    <div class="card kpi-card reveal" style="--d:3">
+      <div class="kpi-top">
+        <span class="kpi-label">Wash-Flagged Leaders</span>
+        <span class="kpi-icon amber"><Icon name="alert" size={15} /></span>
+      </div>
+      <div class="kpi-val" data-countup={Math.round((pt.wash_leader_rate ?? 0) * 100)} data-suffix="%">
+        {fmtPct(pt.wash_leader_rate)}
+      </div>
+      <div class="kpi-sub">≤50-holder mints leading reported volume</div>
+    </div>
+  </section>
+
+  {/* Featured Investigation Bento Row */}
+  <section class="bento-main" style="margin-top:14px;">
+    {/* Left Wide Card: Interactive Census Spotlight */}
+    <div class="card reveal" style="--d:2">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+        <div class="filter-row" role="tablist" aria-label="Spotlight waves">
+          {
+            spotlightWaves.map((w, i) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={i === 0 ? "true" : "false"}
+                class:list={["chip", { active: i === 0 }]}
+                data-spot-tab={w.slug}
+              >
+                <span>{w.label}</span>
+                <span class="mono" style="opacity:0.78;">
+                  {w.census.counts.is_floor ? "≥" : ""}
+                  {w.census.current?.n ?? 0}
+                </span>
+                {w.isArchive && <span style="width:6px;height:6px;border-radius:50%;background:#e08619;display:inline-block;"></span>}
+              </button>
+            ))
+          }
+        </div>
+        {
+          latestThread && (
+            <a href="/weekly#daily-thread" class="btn btn-sm">
+              <Icon name="share" size={12} />
+              Daily Thread
+            </a>
+          )
+        }
+      </div>
+
+      {
+        spotlightWaves.map((w, idx) => {
+          const c = w.census;
+          const cur = c.current!;
+          const lm = listingMeta(c.listing.state);
+          const growth = data.waveMap.get(w.slug)?.history ?? [];
+          const embedSnippet = `<iframe src="${Astro.site?.toString().replace(/\/$/, "") ?? ""}/embed/${w.slug}" width="520" height="320" frameborder="0" style="border-radius:14px;"></iframe>`;
+          return (
+            <div data-spot-panel={w.slug} style={idx === 0 ? "" : "display:none;"}>
+              <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;">
+                <div style="max-width:600px;">
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px;">
+                    <span class="eyebrow">
+                      {w.isArchive ? `Archive Spotlight · ${fmtDateShort(w.date)}` : `Today's Census Spotlight · ${fmtDateShort(w.date)}`}
+                    </span>
+                    <span class={`badge badge-${lm.tone}`}>{lm.short}</span>
+                    {c.wash.flagged && (
+                      <span class="badge badge-amber">
+                        <Icon name="alert" size={11} />
+                        Leader: {c.wash.leader_holders} holders
+                      </span>
+                    )}
+                    {growth.length >= 2 && (
+                      <span class="badge badge-neutral mono">
+                        {growth.map((g) => g.n).join(" → ")}
+                      </span>
+                    )}
+                  </div>
+                  <h1 class="h1" style="font-size:clamp(19px,2vw,24px);">{c.headline}</h1>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  <a href={`/n/${w.slug}`} class="btn btn-primary btn-sm">
+                    Full Card
+                    <Icon name="arrow-up-right" size={13} />
+                  </a>
+                  <a href={`/og/${w.slug}.png`} download={`namesake-${w.slug}.png`} class="btn btn-sm" title="Download 1200×630 share card">
+                    <Icon name="download" size={12} />
+                    PNG
+                  </a>
+                  <button type="button" class="btn btn-sm" data-copy={embedSnippet} title="Copy iframe embed code">
+                    <Icon name="code" size={12} />
+                    Embed
+                  </button>
+                </div>
+              </div>
+
+              {/* Compact Visual Stat Pills (illustrative, minimal words) */}
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px;">
+                <div class="stat-pill">
+                  <span class="stat-pill-k"><Icon name="layers" size={12} /> Same-Name</span>
+                  <span class="stat-pill-v mono">{c.counts.is_floor ? "≥" : ""}{cur.n}</span>
+                </div>
+                <div class="stat-pill">
+                  <span class="stat-pill-k"><Icon name="flame" size={12} /> Peak Hour</span>
+                  <span class="stat-pill-v mono">{cur.peak_hour}/hr</span>
+                </div>
+                <div class="stat-pill">
+                  <span class="stat-pill-k"><Icon name="activity" size={12} /> Trending Rank</span>
+                  <span class="stat-pill-v mono">{cur.trending.rank ? `#${cur.trending.rank}` : "Older"}</span>
+                </div>
+                <div class="stat-pill">
+                  <span class="stat-pill-k"><Icon name="trophy" size={12} /> Vol Leader</span>
+                  <span class="stat-pill-v mono">
+                    {cur.leader ? `#${cur.leader.rank} · ${Math.round(cur.leader.share * 100)}%` : "—"}
+                  </span>
+                </div>
+              </div>
+
+              <BurstChart census={c} id={`spot-burst-${w.slug}`} />
+
+              <Attribution
+                methodNote={`${c.enumeration.pages} search pages${c.enumeration.overlap.ratio != null ? ` · ${Math.round(c.enumeration.overlap.ratio * 100)}% sweep overlap` : ""} · ${c.counts.is_floor ? "Floor count" : "Exact count"}`}
+              />
+            </div>
+          );
+        })
+      }
+    </div>
+
+    {/* Right Stack: Address Mimicry + Rising Now */}
+    <div class="side-stack">
+      <AddressPanel census={defaultSpotlight.census} fallbackWave={latestLookalike} showHeaderLink={true} />
+
+      <div class="card reveal" style="--d:4">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;gap:7px;">
+            <span class="kpi-icon" style="width:26px;height:26px;background:var(--lime-bg);color:var(--lime-ink);">
+              <Icon name="flame" size={14} />
+            </span>
+            <div>
+              <h3 class="h3">Rising Now</h3>
+              <div style="font-size:11.5px;color:var(--ink-3);">Forming in last {data.risingRaw.window_hours}h · before trending</div>
+            </div>
+          </div>
+          <span class="badge badge-lime mono">{risingTop.length} active</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          {
+            risingTop.map((r, i) => (
+              <div style="display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:8px;">
+                <span class="mono" style="font-size:11.5px;color:var(--ink-3);">{i + 1}.</span>
+                <div style="min-width:0;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                    <span style="font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                      {r.display_label}
+                    </span>
+                    <span class="mono" style="font-size:12px;font-weight:600;color:var(--ink);">
+                      {r.count} <span style="color:var(--ink-3);font-weight:400;">· {r.per_hour_peak}/hr</span>
+                    </span>
+                  </div>
+                  <div class="mini-bar-track" style="width:100%;height:5px;margin-top:4px;">
+                    <div class="mini-bar-fill lime" style={`width:${Math.max(8, Math.round((r.count / maxRising) * 100))}%;`}></div>
+                  </div>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Today's Swarm Leaderboard Preview */}
+  <section class="card reveal" style="--d:5;margin-top:14px;">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <h2 class="h2">Today's Swarm Leaderboard</h2>
+        <span class="badge badge-neutral mono">{freshWaves.length} fresh waves</span>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+        <button type="button" class="chip active" data-lb-filter="all">All</button>
+        <button type="button" class="chip" data-lb-filter="unlisted">Unlisted</button>
+        <button type="button" class="chip" data-lb-filter="wash">Wash-Led</button>
+        <button type="button" class="chip" data-lb-filter="exact">Exact Count</button>
+        <a href="/leaderboard" class="btn btn-sm" style="margin-left:4px;">
+          Full Archive
+          <Icon name="arrow-up-right" size={12} />
+        </a>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Token Name</th>
+            <th>Same-Name Wave</th>
+            <th>Peak / 1h</th>
+            <th>Trending → Leader</th>
+            <th>Reported 24h Vol</th>
+            <th>CoinGecko Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody data-lb-body>
+          {
+            freshWaves.slice(0, 12).map((n) => {
+              const cur = n.current!;
+              const lm = listingMeta(n.listing.state);
+              const lbl = safeName(n).label;
+              return (
+                <tr
+                  data-unlisted={n.listing.state === "no-listed-mint" ? "1" : "0"}
+                  data-wash={n.wash.flagged ? "1" : "0"}
+                  data-exact={!n.counts.is_floor ? "1" : "0"}
+                >
+                  <td>
+                    <a href={`/n/${n.slug}`} style="font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:6px;">
+                      <span>{lbl}</span>
+                      {n.address?.exceeds_control && <span class="badge badge-amber">Look-alike</span>}
+                    </a>
+                  </td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="mono" style="font-weight:700;min-width:44px;">
+                        {n.counts.is_floor ? "≥" : ""}
+                        {cur.n}
+                      </span>
+                      <span class="mini-bar-track">
+                        <span class="mini-bar-fill" style={`width:${Math.max(5, Math.round((cur.n / maxN) * 100))}%;`}></span>
+                      </span>
+                    </div>
+                  </td>
+                  <td class="mono">{cur.peak_hour}/hr</td>
+                  <td class="mono" style="color:var(--ink-2);">
+                    {cur.trending.rank ? `#${cur.trending.rank}` : "Older"} → {cur.leader ? `#${cur.leader.rank}` : "—"}
+                    {n.wash.flagged && <span class="badge badge-amber" style="margin-left:6px;">{n.wash.leader_holders}h</span>}
+                  </td>
+                  <td class="mono">{fmtUsd(cur.volume_reported_24h_usd)}</td>
+                  <td>
+                    <span class={`badge badge-${lm.tone}`}>{lm.short}</span>
+                  </td>
+                  <td style="text-align:right;">
+                    <a href={`/n/${n.slug}`} class="btn btn-sm" aria-label={`Inspect ${lbl}`}>
+                      <Icon name="arrow-up-right" size={13} />
+                    </a>
+                  </td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <Attribution
+      methodNote={`Run ${data.latest.run.at.slice(0, 16).replace("T", " ")} UTC · ${data.latest.run.names_done} trending names scanned · Counts are floors unless verified`}
+    />
+  </section>
+</Layout>
+
+<style>
+  .stat-pill {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .stat-pill-k {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-3);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .stat-pill-v {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  @media (max-width: 640px) {
+    .stat-pill-v {
+      font-size: 13.5px;
+    }
+  }
+</style>
+
+<script>
+  // Spotlight tab switcher
+  const tabs = document.querySelectorAll<HTMLButtonElement>("[data-spot-tab]");
+  const panels = document.querySelectorAll<HTMLElement>("[data-spot-panel]");
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const slug = tab.dataset.spotTab;
+      tabs.forEach((t) => {
+        const on = t.dataset.spotTab === slug;
+        t.classList.toggle("active", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      panels.forEach((p) => {
+        p.style.display = p.dataset.spotPanel === slug ? "" : "none";
+      });
+    });
+  });
+
+  // Leaderboard quick filter pills
+  const filters = document.querySelectorAll<HTMLButtonElement>("[data-lb-filter]");
+  const rows = document.querySelectorAll<HTMLTableRowElement>("[data-lb-body] tr");
+  filters.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const f = btn.dataset.lbFilter;
+      filters.forEach((b) => b.classList.toggle("active", b === btn));
+      rows.forEach((r) => {
+        const show =
+          f === "all" ||
+          (f === "unlisted" && r.dataset.unlisted === "1") ||
+          (f === "wash" && r.dataset.wash === "1") ||
+          (f === "exact" && r.dataset.exact === "1");
+        r.style.display = show ? "" : "none";
+      });
+    });
+  });
+</script>

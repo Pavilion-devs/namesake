@@ -1,0 +1,266 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Icon from "../components/Icon.astro";
+import Attribution from "../components/Attribution.astro";
+import { fmtDateShort, fmtPct, fmtUsd, getSiteData, listingMeta, safeName } from "../lib/data";
+
+const data = getSiteData();
+const dates = data.dates;
+
+const datePayloads = dates.map((d) => {
+  const snap = data.byDate.get(d)!;
+  const rows = snap.names
+    .filter((n) => n.current && safeName(n).safe)
+    .map((n) => {
+      const cur = n.current!;
+      const lm = listingMeta(n.listing.state);
+      return {
+        slug: n.slug,
+        label: safeName(n).label,
+        established: n.trending.established,
+        n: cur.n,
+        isFloor: n.counts.is_floor,
+        peakHour: cur.peak_hour,
+        medianGap: cur.median_gap_s ?? 999999,
+        trendingRank: cur.trending.rank,
+        leaderRank: cur.leader?.rank ?? null,
+        vol24: cur.volume_reported_24h_usd,
+        listingState: n.listing.state,
+        listingShort: lm.short,
+        listingTone: lm.tone,
+        washFlagged: n.wash.flagged,
+        leaderHolders: n.wash.leader_holders,
+        lookalike: n.address?.exceeds_control ? n.address.similar_mints : 0,
+        dormantShare: cur.exit.dormant_share,
+      };
+    })
+    .sort((a, b) => b.n - a.n);
+  return { date: d, at: snap.run.at, rows };
+});
+
+const defaultPayload = datePayloads[0];
+const maxN = Math.max(1, ...defaultPayload.rows.map((r) => r.n));
+---
+
+<Layout title="Leaderboard — Namesake Solana Swarm Census" activeNav="leaderboard">
+  <section class="card reveal" style="--d:0;margin-bottom:14px;">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+      <div>
+        <div class="eyebrow"><Icon name="trophy" size={12} /> Archive Leaderboard</div>
+        <h1 class="h1" style="margin-top:4px;">Same-Name Swarms by Day</h1>
+      </div>
+
+      {/* Date Picker Pills */}
+      <div class="filter-row" role="tablist" aria-label="Select archive date">
+        {
+          datePayloads.map((p, i) => (
+            <button type="button" class:list={["chip", { active: i === 0 }]} data-date-tab={p.date}>
+              <Icon name="clock" size={12} />
+              <span>{fmtDateShort(p.date)}</span>
+              <span class="mono" style="opacity:0.75;">({p.rows.filter((r) => !r.established).length})</span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    {/* Filter + Sort Bar */}
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+      <div class="filter-row">
+        <button type="button" class="chip active" data-scope="fresh">Fresh Swarms</button>
+        <button type="button" class="chip" data-scope="all">Include Established</button>
+        <button type="button" class="chip" data-flag="unlisted">Unlisted Only</button>
+        <button type="button" class="chip" data-flag="wash">Wash-Led</button>
+        <button type="button" class="chip" data-flag="lookalike">Look-Alike Addr</button>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input
+          type="search"
+          placeholder="Filter table…"
+          class="btn btn-sm"
+          style="cursor:text;font-weight:400;width:180px;"
+          data-table-search
+        />
+        <select class="btn btn-sm" data-sort-select aria-label="Sort leaderboard">
+          <option value="n">Sort: Wave Size</option>
+          <option value="peakHour">Sort: Peak / 1h</option>
+          <option value="vol24">Sort: Reported Vol</option>
+          <option value="leaderRank">Sort: Leader Rank</option>
+          <option value="lookalike">Sort: Look-Alikes</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="card reveal" style="--d:1">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Token Name</th>
+            <th>Wave Size</th>
+            <th>Peak / 1h</th>
+            <th>Trending</th>
+            <th>Vol Leader</th>
+            <th>Reported 24h Vol</th>
+            <th>24h+ Dormant</th>
+            <th>Address</th>
+            <th>CoinGecko</th>
+          </tr>
+        </thead>
+        <tbody data-lb-tbody>
+          {
+            defaultPayload.rows
+              .filter((r) => !r.established)
+              .map((r) => (
+                <tr>
+                  <td>
+                    <a href={`/n/${r.slug}`} style="font-weight:600;color:var(--ink);">
+                      {r.label}
+                    </a>
+                  </td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="mono" style="font-weight:700;min-width:44px;">{r.isFloor ? "≥" : ""}{r.n}</span>
+                      <span class="mini-bar-track" style="width:68px;">
+                        <span class="mini-bar-fill" style={`width:${Math.max(6, Math.round((r.n / maxN) * 100))}%;`}></span>
+                      </span>
+                    </div>
+                  </td>
+                  <td class="mono">{r.peakHour}/hr</td>
+                  <td class="mono">{r.trendingRank ? `#${r.trendingRank}` : "Older"}</td>
+                  <td class="mono">
+                    {r.leaderRank ? `#${r.leaderRank}` : "—"}
+                    {r.washFlagged && <span class="badge badge-amber" style="margin-left:5px;">{r.leaderHolders}h</span>}
+                  </td>
+                  <td class="mono">{fmtUsd(r.vol24)}</td>
+                  <td class="mono" style="color:var(--ink-2);">{fmtPct(r.dormantShare)}</td>
+                  <td>
+                    {r.lookalike > 0 ? <span class="badge badge-amber mono">{r.lookalike} match</span> : <span class="muted">—</span>}
+                  </td>
+                  <td>
+                    <span class={`badge badge-${r.listingTone}`}>{r.listingShort}</span>
+                  </td>
+                </tr>
+              ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <Attribution methodNote="Click any token name to open its full forensic census card, Solscan links, and downloadable PNG" />
+  </section>
+
+  <script id="lb-data" type="application/json" set:html={JSON.stringify(datePayloads)}></script>
+</Layout>
+
+<script>
+  interface Row {
+    slug: string;
+    label: string;
+    established: boolean;
+    n: number;
+    isFloor: boolean;
+    peakHour: number;
+    trendingRank: number | null;
+    leaderRank: number | null;
+    vol24: number;
+    listingState: string;
+    listingShort: string;
+    listingTone: string;
+    washFlagged: boolean;
+    leaderHolders: number | null;
+    lookalike: number;
+    dormantShare: number | null;
+  }
+  interface Payload {
+    date: string;
+    at: string;
+    rows: Row[];
+  }
+
+  const payloads: Payload[] = JSON.parse(document.getElementById("lb-data")?.textContent || "[]");
+  const tbody = document.querySelector<HTMLElement>("[data-lb-tbody]");
+  const searchEl = document.querySelector<HTMLInputElement>("[data-table-search]");
+  const sortEl = document.querySelector<HTMLSelectElement>("[data-sort-select]");
+
+  let activeDate = payloads[0]?.date || "";
+  let scope: "fresh" | "all" = "fresh";
+  let flag = "";
+  let query = new URLSearchParams(window.location.search).get("q") || "";
+  if (query && searchEl) searchEl.value = query;
+
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+  const fmtUsd = (x: number) => (x >= 1e6 ? `$${(x / 1e6).toFixed(1)}M` : x >= 1e3 ? `$${Math.round(x / 1e3)}K` : `$${Math.round(x)}`);
+  const fmtPct = (x: number | null) => (x == null ? "—" : `${Math.round(x * 100)}%`);
+
+  function render() {
+    if (!tbody) return;
+    const p = payloads.find((x) => x.date === activeDate) || payloads[0];
+    if (!p) return;
+    const q = query.trim().toLowerCase();
+    const sortKey = (sortEl?.value || "n") as keyof Row;
+
+    let rows = p.rows.filter((r) => {
+      if (scope === "fresh" && r.established) return false;
+      if (flag === "unlisted" && r.listingState !== "no-listed-mint") return false;
+      if (flag === "wash" && !r.washFlagged) return false;
+      if (flag === "lookalike" && r.lookalike <= 0) return false;
+      if (q && !r.label.toLowerCase().includes(q) && !r.slug.includes(q)) return false;
+      return true;
+    });
+
+    rows = [...rows].sort((a, b) => Number(b[sortKey] ?? -1) - Number(a[sortKey] ?? -1));
+    const maxN = Math.max(1, ...rows.map((r) => r.n));
+
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--ink-3);">No waves match these filters on ${esc(activeDate)}.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows
+      .map(
+        (r) => `<tr>
+        <td><a href="/n/${esc(r.slug)}" style="font-weight:600;color:var(--ink);">${esc(r.label)}</a>${r.established ? ` <span class="badge badge-neutral" style="font-size:10px;">Est</span>` : ""}</td>
+        <td><div style="display:flex;align-items:center;gap:8px;"><span class="mono" style="font-weight:700;min-width:44px;">${r.isFloor ? "≥" : ""}${r.n}</span><span class="mini-bar-track" style="width:68px;"><span class="mini-bar-fill" style="width:${Math.max(6, Math.round((r.n / maxN) * 100))}%;"></span></span></div></td>
+        <td class="mono">${r.peakHour}/hr</td>
+        <td class="mono">${r.trendingRank ? `#${r.trendingRank}` : "Older"}</td>
+        <td class="mono">${r.leaderRank ? `#${r.leaderRank}` : "—"}${r.washFlagged ? `<span class="badge badge-amber" style="margin-left:5px;">${r.leaderHolders ?? "?"}h</span>` : ""}</td>
+        <td class="mono">${fmtUsd(r.vol24)}</td>
+        <td class="mono" style="color:var(--ink-2);">${fmtPct(r.dormantShare)}</td>
+        <td>${r.lookalike > 0 ? `<span class="badge badge-amber mono">${r.lookalike} match</span>` : `<span class="muted">—</span>`}</td>
+        <td><span class="badge badge-${esc(r.listingTone)}">${esc(r.listingShort)}</span></td>
+      </tr>`,
+      )
+      .join("");
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-date-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeDate = btn.dataset.dateTab || activeDate;
+      document.querySelectorAll("[data-date-tab]").forEach((b) => b.classList.toggle("active", b === btn));
+      render();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-scope]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      scope = (btn.dataset.scope as "fresh" | "all") || "fresh";
+      document.querySelectorAll("[data-scope]").forEach((b) => b.classList.toggle("active", b === btn));
+      render();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-flag]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const f = btn.dataset.flag || "";
+      flag = flag === f ? "" : f;
+      document.querySelectorAll("[data-flag]").forEach((b) => b.classList.toggle("active", (b as HTMLElement).dataset.flag === flag));
+      render();
+    });
+  });
+  searchEl?.addEventListener("input", () => {
+    query = searchEl.value;
+    render();
+  });
+  sortEl?.addEventListener("change", render);
+  if (query) render();
+</script>

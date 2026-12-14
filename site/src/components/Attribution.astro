@@ -1,0 +1,25 @@
+---
+interface Props {
+  methodNote?: string;
+  compact?: boolean;
+}
+const { methodNote, compact = false } = Astro.props;
+---
+
+<div class="attr-strip" style={compact ? "padding-top:9px;margin-top:10px;font-size:11px;" : ""}>
+  {methodNote && <span>{methodNote}</span>}
+  <span class="attr-links">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" fill="#8DC63F" />
+      <circle cx="15" cy="9.5" r="2" fill="#11382B" />
+      <path d="M7.5 14.5c2.2 2 6.5 2 9-0.5" stroke="#11382B" stroke-width="2" stroke-linecap="round" />
+    </svg>
+    <a href="https://www.coingecko.com/en/api?utm_source=namesake&utm_medium=referral" target="_blank" rel="noopener noreferrer">
+      Data by CoinGecko API
+    </a>
+    <span>·</span>
+    <a href="https://www.geckoterminal.com/?utm_source=namesake&utm_medium=referral" target="_blank" rel="noopener noreferrer">
+      GeckoTerminal
+    </a>
+  </span>
+</div>

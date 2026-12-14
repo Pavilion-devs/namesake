@@ -1,0 +1,346 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Icon from "../../components/Icon.astro";
+import BurstChart from "../../components/BurstChart.astro";
+import AddressPanel from "../../components/AddressPanel.astro";
+import Attribution from "../../components/Attribution.astro";
+import { fmtDateShort, fmtDateTime, fmtPct, fmtUsd, getSiteData, listingMeta, shortMint, type WaveRecord } from "../../lib/data";
+
+export function getStaticPaths() {
+  const data = getSiteData();
+  return data.allWaves
+    .filter((w) => w.displaySafe)
+    .map((w) => ({
+      params: { slug: w.slug },
+      props: { wave: w },
+    }));
+}
+
+interface Props {
+  wave: WaveRecord;
+}
+
+const { wave } = Astro.props;
+const c = wave.census;
+const cur = c.current;
+const lm = listingMeta(c.listing.state);
+const siteUrl = Astro.site?.toString().replace(/\/$/, "") ?? "";
+const shareUrl = `${siteUrl}/n/${wave.slug}`;
+const embedCode = `<iframe src="${siteUrl}/embed/${wave.slug}" width="520" height="320" frameborder="0" style="border-radius:14px;"></iframe>`;
+const tweetText = `${c.headline}${cur && cur.peak_hour > 1 ? ` ${cur.peak_hour} launched in 1 hour.` : ""}\n\n${shareUrl}\n\nData by CoinGecko API`;
+const xIntent = `https://x.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
+
+const volLeaderPct = cur?.shares.leader ? Math.round(cur.shares.leader * 100) : 0;
+const volTrendPct = cur?.shares.trending && cur.trending.mint !== cur.leader?.mint ? Math.round(cur.shares.trending * 100) : 0;
+const volListedPct = cur?.shares.listed && c.listing.mint !== cur.leader?.mint && c.listing.mint !== cur.trending.mint ? Math.round(cur.shares.listed * 100) : 0;
+const volRestPct = Math.max(0, 100 - volLeaderPct - volTrendPct - volListedPct);
+
+const earlierSwarms = (cur ? c.waves.slice(0, -1) : c.waves).filter((w) => w.count >= 5);
+const topMints = [...c.mints]
+  .sort((a, b) => {
+    const score = (m: typeof a) =>
+      (m.mint === c.listing.mint ? 40 : 0) +
+      (m.mint === c.trending.mint ? 30 : 0) +
+      (m.mint === cur?.leader?.mint ? 25 : 0) +
+      (m.mint === cur?.first.mint ? 15 : 0);
+    return score(b) - score(a) || b.vol24 - a.vol24;
+  })
+  .slice(0, 20);
+---
+
+<Layout
+  title={`${wave.displayLabel} — Namesake Census Card`}
+  description={c.headline}
+  activeNav="today"
+  ogImage={`/og/${wave.slug}.png`}
+>
+  {/* Breadcrumb + Share Actions */}
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+    <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-3);">
+      <a href="/" style="font-weight:600;color:var(--forest);">← Today</a>
+      <span>/</span>
+      <a href="/leaderboard" style="color:var(--ink-2);">Leaderboard</a>
+      <span>/</span>
+      <span class="mono" style="color:var(--ink);">{wave.displayLabel}</span>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      <a href={`/og/${wave.slug}.png`} download={`namesake-${wave.slug}.png`} class="btn btn-sm">
+        <Icon name="download" size={13} />
+        Download PNG
+      </a>
+      <button type="button" class="btn btn-sm" data-copy={embedCode}>
+        <Icon name="code" size={13} />
+        Copy Embed
+      </button>
+      <a href={xIntent} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+        <Icon name="share" size={13} />
+        Post to X
+      </a>
+    </div>
+  </div>
+
+  {/* Hero Census Card */}
+  <section class="card reveal" style="--d:0;margin-bottom:14px;">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;">
+      <span class={`badge badge-${lm.tone}`}>{lm.label}</span>
+      {c.wash.flagged && (
+        <span class="badge badge-amber">
+          <Icon name="alert" size={12} />
+          Wash-flagged leader ({c.wash.leader_holders} holders)
+        </span>
+      )}
+      {c.address?.exceeds_control && (
+        <span class="badge badge-amber">
+          <Icon name="fingerprint" size={12} />
+          {c.address.similar_mints} look-alike addresses
+        </span>
+      )}
+      {wave.history.length >= 2 && (
+        <span class="badge badge-neutral mono">
+          Wave growth: {wave.history.map((h) => h.n).join(" → ")}
+        </span>
+      )}
+      <span class="mono" style="margin-left:auto;font-size:11.5px;color:var(--ink-3);">
+        Snapshot: {fmtDateTime(wave.asOf)}
+      </span>
+    </div>
+
+    <h1 class="h1" style="margin-bottom:14px;">{c.headline}</h1>
+
+    {/* 5 Compact KPI Cells */}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:18px;">
+      <div class="stat-tile forest">
+        <div class="stat-tile-k">Current Wave</div>
+        <div class="stat-tile-v mono">{c.counts.is_floor ? "≥" : ""}{cur?.n ?? 0}</div>
+        <div class="stat-tile-s">{c.counts.all_time} all-time · {c.counts.same_ticker} same ticker</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-tile-k">Peak Hour</div>
+        <div class="stat-tile-v mono">{cur?.peak_hour ?? 0}/hr</div>
+        <div class="stat-tile-s">{cur?.median_gap_s != null ? `Median gap ${Math.round(cur.median_gap_s)}s` : "Launch burst"}</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-tile-k">Trending Rank</div>
+        <div class="stat-tile-v mono">{cur?.trending.rank ? `#${cur.trending.rank}` : "Older"}</div>
+        <div class="stat-tile-s">{cur?.trending.launched_at ? fmtDateShort(cur.trending.launched_at) : "—"}</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-tile-k">Volume Leader</div>
+        <div class="stat-tile-v mono">{cur?.leader ? `#${cur.leader.rank}` : "—"}</div>
+        <div class="stat-tile-s">{cur?.leader ? `${Math.round(cur.leader.share * 100)}% · ${fmtUsd(cur.leader.vol24)}` : "—"}</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-tile-k">24h+ Dormant</div>
+        <div class="stat-tile-v mono">{fmtPct(cur?.exit.dormant_share)}</div>
+        <div class="stat-tile-s">{cur ? `${cur.exit.dormant}/${cur.exit.eligible} <$100 vol` : "—"}</div>
+      </div>
+    </div>
+
+    {cur && <BurstChart census={c} id={`card-burst-${wave.slug}`} />}
+
+    {/* Concise Key Facts Strip */}
+    {
+      c.facts.length > 0 && (
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:14px;">
+          {c.facts.map((line) => (
+            <div style="background:var(--surface-subtle);border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:12.5px;color:var(--ink-2);">
+              {line}
+            </div>
+          ))}
+        </div>
+      )
+    }
+
+    <Attribution methodNote={c.method_note} />
+  </section>
+
+  {/* Second Row: Address Mimicry + Volume/Listing Reality */}
+  <section class="bento-main" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-bottom:14px;">
+    <AddressPanel census={c} />
+
+    <div class="card reveal" style="--d:2">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:7px;">
+          <span class="kpi-icon" style="width:26px;height:26px;"><Icon name="chart" size={14} /></span>
+          <div>
+            <h3 class="h3">Reported 24h Volume Split</h3>
+            <div style="font-size:11.5px;color:var(--ink-3);">
+              Total wave reported: <span class="mono" style="color:var(--ink);font-weight:600;">{fmtUsd(cur?.volume_reported_24h_usd ?? 0)}</span>
+            </div>
+          </div>
+        </div>
+        {c.wash.flagged && <span class="badge badge-amber">Wash flag</span>}
+      </div>
+
+      {/* Segmented Visual Bar */}
+      <div style="display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--surface-subtle);gap:2px;margin-bottom:12px;">
+        {volLeaderPct > 0 && <div style={`width:${volLeaderPct}%;background:${c.wash.flagged ? "#e08619" : "#11382b"};`}></div>}
+        {volTrendPct > 0 && <div style={`width:${volTrendPct}%;background:#3a6b59;`}></div>}
+        {volListedPct > 0 && <div style={`width:${volListedPct}%;background:#8dc63f;`}></div>}
+        {volRestPct > 0 && <div style={`width:${volRestPct}%;background:#d8e0d5;`}></div>}
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;">
+        {
+          cur?.leader && (
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="display:inline-flex;align-items:center;gap:6px;">
+                <i style={`width:9px;height:9px;border-radius:50%;background:${c.wash.flagged ? "#e08619" : "#11382b"};display:inline-block;`}></i>
+                Volume Leader (#{cur.leader.rank}) {c.wash.leader_holders != null ? `· ${c.wash.leader_holders} holders` : ""}
+              </span>
+              <span class="mono" style="font-weight:600;">{volLeaderPct}% ({fmtUsd(cur.leader.vol24)})</span>
+            </div>
+          )
+        }
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            <i style="width:9px;height:9px;border-radius:50%;background:#8dc63f;display:inline-block;"></i>
+            CoinGecko Listed ({c.listing.coin_id ?? "none"})
+          </span>
+          <span class="mono" style="font-weight:600;">{fmtPct(cur?.shares.listed)}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            <i style="width:9px;height:9px;border-radius:50%;background:#c8d2c5;display:inline-block;"></i>
+            Unlisted Same-Name Mints
+          </span>
+          <span class="mono" style="font-weight:600;">{fmtPct(cur?.shares.unlisted)}</span>
+        </div>
+      </div>
+
+      {/* CoinGecko Listing Evidence Box */}
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+        {
+          c.listing.mint ? (
+            <>
+              <div style="font-size:12px;">
+                <span class="muted">Listed mint:</span>{" "}
+                <a href={`https://solscan.io/token/${c.listing.mint}`} target="_blank" rel="noopener" class="mono" style="font-weight:600;color:var(--forest);">
+                  {shortMint(c.listing.mint)} ↗
+                </a>
+                {c.listing.holders != null && <span class="muted"> · {c.listing.holders.toLocaleString("en-US")} holders</span>}
+              </div>
+              <span class="badge badge-lime">
+                {c.listing.platform_match ? "Platform address verified ✓" : "CG id linked"}
+              </span>
+            </>
+          ) : (
+            <div style="font-size:12px;color:var(--ink-2);">No Solana mint with this exact name is listed on CoinGecko.</div>
+          )
+        }
+      </div>
+
+      {/* Earlier Waves Strip */}
+      {
+        earlierSwarms.length > 0 && (
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+            <div class="eyebrow" style="margin-bottom:6px;">Earlier Swarms of {wave.displayLabel}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              {earlierSwarms.map((ew) => (
+                <span class="badge badge-neutral mono">
+                  {fmtDateShort(ew.start)} {ew.start.slice(0, 4)} · {ew.count} tokens ({ew.peak_hour}/hr)
+                </span>
+              ))}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  {/* Notable Mints Table */}
+  <section class="card reveal" style="--d:3">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+      <div>
+        <h2 class="h2">Key Mints in Wave</h2>
+        <div style="font-size:12px;color:var(--ink-3);">Showing top {topMints.length} of {c.mints.length} recorded mints · Click any address for Solscan</div>
+      </div>
+      <div class="mono" style="font-size:11.5px;color:var(--ink-3);">
+        {c.enumeration.pages} pages · stop: {c.enumeration.queries.map((q) => q.stop).join(", ")}
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Mint Address</th>
+            <th>Role</th>
+            <th>Launched (UTC)</th>
+            <th>DEX</th>
+            <th>Reported 24h Vol</th>
+            <th>Reserve</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            topMints.map((m) => {
+              const roles: { text: string; tone: "lime" | "amber" | "forest" | "neutral" }[] = [];
+              if (m.listed) roles.push({ text: "CG Listed", tone: "lime" });
+              if (m.mint === c.trending.mint) roles.push({ text: "Trending", tone: "forest" });
+              if (m.mint === cur?.leader?.mint) roles.push({ text: c.wash.flagged ? "Wash Leader" : "Vol Leader", tone: c.wash.flagged ? "amber" : "forest" });
+              if (m.mint === cur?.first.mint) roles.push({ text: "First", tone: "neutral" });
+              return (
+                <tr>
+                  <td class="mono" style="font-weight:600;">{m.rank != null ? `#${m.rank}` : "Older"}</td>
+                  <td class="mono">
+                    <a href={`https://solscan.io/token/${m.mint}`} target="_blank" rel="noopener noreferrer" style="color:var(--forest);font-weight:600;">
+                      {shortMint(m.mint)} ↗
+                    </a>
+                  </td>
+                  <td>
+                    <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                      {roles.length ? roles.map((r) => <span class={`badge badge-${r.tone}`}>{r.text}</span>) : <span class="muted">—</span>}
+                    </div>
+                  </td>
+                  <td class="mono" style="color:var(--ink-2);">{m.launched_at.slice(0, 16).replace("T", " ")}</td>
+                  <td><span class="badge badge-neutral">{m.dex ?? "—"}</span></td>
+                  <td class="mono">{fmtUsd(m.vol24)}</td>
+                  <td class="mono" style="color:var(--ink-2);">{fmtUsd(m.reserve)}</td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+    <Attribution methodNote="On-chain mint addresses link to Solscan · Volume is as reported by GeckoTerminal" />
+  </section>
+</Layout>
+
+<style>
+  .stat-tile {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .stat-tile.forest {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: #fff;
+  }
+  .stat-tile-k {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+  }
+  .stat-tile.forest .stat-tile-k,
+  .stat-tile.forest .stat-tile-s {
+    color: rgba(255, 255, 255, 0.72);
+  }
+  .stat-tile-v {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin: 2px 0;
+  }
+  .stat-tile-s {
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+</style>

@@ -8,6 +8,9 @@
     "node": ">=20"
   },
   "scripts": {
+    "dev": "npm --prefix site run dev",
+    "build": "npm --prefix site run build",
+    "preview": "npm --prefix site run preview",
     "sweep": "tsx engine/run-sweep.ts",
     "census": "tsx engine/run-census.ts",
     "daily": "tsx engine/run-daily.ts",

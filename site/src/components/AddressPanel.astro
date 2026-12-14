@@ -1,0 +1,121 @@
+---
+import type { NameCensus, WaveRecord } from "../lib/data";
+import { fmtDateShort } from "../lib/data";
+import Icon from "./Icon.astro";
+
+interface Props {
+  census: NameCensus;
+  fallbackWave?: WaveRecord | null;
+  showHeaderLink?: boolean;
+}
+
+const { census, fallbackWave = null, showHeaderLink = false } = Astro.props;
+const activeCensus = census.address?.exceeds_control ? census : fallbackWave?.census ?? census;
+const isArchiveFallback = !census.address?.exceeds_control && Boolean(fallbackWave && activeCensus === fallbackWave.census);
+const addr = activeCensus.address;
+const groups = addr?.exceeds_control ? addr.groups : [];
+const topGroup = groups.find((g) => g.kind === "prefix+suffix") ?? groups[0] ?? null;
+const rows = topGroup ? topGroup.mints.slice(0, 4) : [];
+const rpc = activeCensus.solana_forensics ?? census.solana_forensics ?? null;
+
+function splitMint(m: string, hasPrefix: boolean, hasSuffix: boolean) {
+  const pre = hasPrefix ? m.slice(0, 4) : "";
+  const suf = hasSuffix ? m.slice(-4) : "";
+  const mid = `${hasPrefix ? m.slice(4, 9) : m.slice(0, 7)}…${hasSuffix ? m.slice(-9, -4) : m.slice(-6)}`;
+  return { pre, mid, suf };
+}
+---
+
+<div class="card reveal" style="--d:3">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+    <div style="display:flex;align-items:center;gap:7px;">
+      <span class="kpi-icon amber" style="width:26px;height:26px;">
+        <Icon name="fingerprint" size={14} />
+      </span>
+      <div>
+        <h3 class="h3">Address Mimicry</h3>
+        <div style="font-size:11.5px;color:var(--ink-3);">
+          {isArchiveFallback ? `Archive case · ${fallbackWave!.displayLabel} (${fmtDateShort(fallbackWave!.date)})` : "Solana mint prefix/suffix scan"}
+        </div>
+      </div>
+    </div>
+    {
+      (showHeaderLink || isArchiveFallback) && (
+        <a href={`/n/${activeCensus.slug}`} class="badge badge-amber" style="gap:4px;">
+          {activeCensus.label}
+          <Icon name="arrow-up-right" size={11} />
+        </a>
+      )
+    }
+  </div>
+
+  {
+    topGroup && addr?.exceeds_control ? (
+      <>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          {rows.map((m) => {
+            const p = splitMint(m, Boolean(topGroup.prefix), Boolean(topGroup.suffix));
+            return (
+              <a
+                href={`https://solscan.io/token/${m}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="addr-row"
+                title={`View ${m} on Solscan`}
+              >
+                <span>
+                  {p.pre && <span class="addr-hl">{p.pre}</span>}
+                  <span class="addr-mid">{p.mid}</span>
+                  {p.suf && <span class="addr-hl">{p.suf}</span>}
+                </span>
+                <Icon name="external" size={12} class="muted" />
+              </a>
+            );
+          })}
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+          <div style="background:var(--amber-bg);border:1px solid var(--amber-border);border-radius:10px;padding:8px 10px;">
+            <div style="font-size:10.5px;font-weight:600;color:var(--amber-ink);text-transform:uppercase;letter-spacing:0.04em;">Wave Matches</div>
+            <div class="mono" style="font-size:18px;font-weight:700;color:var(--amber-ink);">{addr.similar_mints}</div>
+          </div>
+          <div style="background:var(--surface-subtle);border:1px solid var(--border);border-radius:10px;padding:8px 10px;">
+            <div style="font-size:10.5px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.04em;">
+              Random Control ({addr.control.draws ?? 1}×)
+            </div>
+            <div class="mono" style="font-size:18px;font-weight:700;color:var(--ink);">
+              {addr.control.similar_mints}
+              {addr.control.p_value != null && <span style="font-size:11px;font-weight:500;color:var(--ink-3);margin-left:4px;">p={addr.control.p_value}</span>}
+            </div>
+          </div>
+        </div>
+      </>
+    ) : (
+      <div style="background:var(--surface-subtle);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <span>No look-alike address cluster above random control.</span>
+        <span class="badge badge-neutral mono">0 / {addr?.control.draws ?? 50}×</span>
+      </div>
+    )
+  }
+
+  {
+    rpc && (
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <span class="badge badge-neutral">
+          <Icon name="shield-check" size={11} />
+          Solana RPC ({rpc.mints_checked} checked)
+        </span>
+        {rpc.token_2022_count > 0 && <span class="badge badge-neutral mono">Token-2022: {rpc.token_2022_count}</span>}
+        {rpc.spl_token_count > 0 && <span class="badge badge-neutral mono">SPL: {rpc.spl_token_count}</span>}
+        {rpc.mint_authority_revoked_count > 0 && (
+          <span class="badge badge-lime mono">Mint revoked {rpc.mint_authority_revoked_count}/{rpc.mints_checked}</span>
+        )}
+        {rpc.shared_metadata_hosts.slice(0, 1).map((h) => (
+          <span class="badge badge-amber mono">
+            {h.count}/{rpc.mints_checked} → {h.host}
+          </span>
+        ))}
+      </div>
+    )
+  }
+</div>

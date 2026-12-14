@@ -1,0 +1,366 @@
+---
+import type { NameCensus } from "../lib/data";
+import { fmtDateShort, fmtUsd, shortMint } from "../lib/data";
+
+interface Props {
+  census: NameCensus;
+  compact?: boolean;
+  id?: string;
+}
+
+const { census, compact = false, id = `burst-${census.slug}` } = Astro.props;
+const c = census.current;
+const waveMints = census.mints
+  .filter((m) => m.rank != null)
+  .sort((a, b) => Date.parse(a.launched_at) - Date.parse(b.launched_at));
+
+const W = 760;
+const H = compact ? 186 : 224;
+const PAD_L = census.listing.state.startsWith("listed-older") ? 92 : 16;
+const PAD_R = 16;
+const PAD_T = 36;
+const PAD_B = 26;
+const plotW = W - PAD_L - PAD_R;
+const plotH = H - PAD_T - PAD_B;
+
+const minMs = waveMints.length ? Date.parse(waveMints[0].launched_at) : 0;
+const maxMs = waveMints.length ? Math.max(minMs + 3_600_000, Date.parse(waveMints[waveMints.length - 1].launched_at)) : 1;
+const span = Math.max(1, maxMs - minMs);
+
+const BINS = 52;
+const colW = plotW / BINS;
+const bins: typeof waveMints[] = Array.from({ length: BINS }, () => []);
+for (const m of waveMints) {
+  const frac = (Date.parse(m.launched_at) - minMs) / span;
+  const idx = Math.min(BINS - 1, Math.max(0, Math.floor(frac * BINS)));
+  bins[idx].push(m);
+}
+
+const maxBin = Math.max(1, ...bins.map((b) => b.length));
+const peakIdx = bins.reduce((best, b, i) => (b.length > bins[best].length ? i : best), 0);
+
+const trendingMint = census.trending.mint;
+const leaderMint = c?.leader?.mint ?? null;
+const listedMint = census.listing.mint;
+const firstMint = c?.first.mint ?? null;
+const lookalikeSet = new Set(census.address?.exceeds_control ? census.address.groups.flatMap((g) => g.mints) : []);
+
+// Visual dot positions (cap visual dots per bin at 16 while preserving all special mints)
+const MAX_DOTS_PER_COL = compact ? 13 : 16;
+const dotStep = Math.min(8.5, (plotH - 6) / MAX_DOTS_PER_COL);
+
+interface Dot {
+  x: number;
+  y: number;
+  r: number;
+  fill: string;
+  stroke: string;
+  sw: number;
+  bin: number;
+  role: string;
+  tip: string;
+  mint: string;
+}
+
+const dots: Dot[] = [];
+const specialCoords: Record<string, { x: number; y: number; label: string; tone: "forest" | "lime" | "amber" | "neutral" }> = {};
+
+for (let i = 0; i < BINS; i++) {
+  const col = bins[i];
+  if (!col.length) continue;
+  const x = PAD_L + (i + 0.5) * colW;
+  // Sort so notable mints sit near the top of the stack (most visible)
+  const score = (m: (typeof waveMints)[number]) =>
+    (m.mint === leaderMint ? 5 : 0) +
+    (m.mint === trendingMint ? 4 : 0) +
+    (m.mint === listedMint ? 3 : 0) +
+    (lookalikeSet.has(m.mint) ? 2 : 0) +
+    (m.mint === firstMint ? 1 : 0);
+  const ordered = [...col].sort((a, b) => score(a) - score(b));
+  const targetDots = Math.min(MAX_DOTS_PER_COL, Math.max(1, Math.round((col.length / maxBin) * MAX_DOTS_PER_COL)));
+  const shown =
+    ordered.length <= targetDots
+      ? ordered
+      : [...ordered.slice(0, Math.max(0, targetDots - 3)), ...ordered.slice(-3)];
+
+  shown.forEach((m, j) => {
+    const y = PAD_T + plotH - 5 - j * dotStep;
+    const isLeader = m.mint === leaderMint;
+    const isTrending = m.mint === trendingMint;
+    const isListed = m.listed;
+    const isLookalike = lookalikeSet.has(m.mint);
+    const isFirst = m.mint === firstMint;
+
+    let fill = "#c8d2c5";
+    let stroke = "none";
+    let sw = 0;
+    let r = 2.6;
+    let role = "Same-name launch";
+
+    if (isLookalike) {
+      fill = "#f5d5a3";
+      stroke = "#c26b08";
+      sw = 1.2;
+      r = 3.1;
+      role = "Look-alike address";
+    }
+    if (isFirst) {
+      fill = "#4b5851";
+      r = 3.4;
+      role = "#1 First launched";
+    }
+    if (isTrending) {
+      fill = "#11382b";
+      stroke = "#ffffff";
+      sw = 1.5;
+      r = 4.5;
+      role = `#${m.rank} Trending`;
+    }
+    if (isListed) {
+      fill = "#8dc63f";
+      stroke = "#11382b";
+      sw = 1.3;
+      r = 4.6;
+      role = `#${m.rank} CoinGecko Listed`;
+    }
+    if (isLeader) {
+      fill = census.wash.flagged ? "#fef4e4" : "#11382b";
+      stroke = census.wash.flagged ? "#c26b08" : "#8dc63f";
+      sw = 2;
+      r = 5.2;
+      role = census.wash.flagged
+        ? `#${m.rank} Volume Leader (${census.wash.leader_holders ?? "?"} holders)`
+        : `#${m.rank} Volume Leader`;
+    }
+
+    const tip = `${role} · ${shortMint(m.mint)} · ${m.launched_at.slice(5, 16).replace("T", " ")} UTC · ${fmtUsd(m.vol24)} vol · ${m.dex ?? "DEX"}`;
+    dots.push({ x, y, r, fill, stroke, sw, bin: i, role, tip, mint: m.mint });
+
+    if (isLeader && c?.leader) {
+      specialCoords.leader = {
+        x,
+        y,
+        label: census.wash.flagged
+          ? `#${c.leader.rank} Leader · ${fmtUsd(c.leader.vol24)} (${census.wash.leader_holders ?? "?"} holders)`
+          : `#${c.leader.rank} Leader · ${fmtUsd(c.leader.vol24)}`,
+        tone: census.wash.flagged ? "amber" : "forest",
+      };
+    }
+    if (isTrending && c?.trending.rank && m.mint !== leaderMint) {
+      specialCoords.trending = { x, y, label: `#${c.trending.rank} Trending`, tone: "forest" };
+    }
+    if (isListed && m.mint !== leaderMint && m.mint !== trendingMint) {
+      specialCoords.listed = { x, y, label: `#${m.rank} Listed`, tone: "lime" };
+    }
+  });
+}
+
+const peakX = PAD_L + (peakIdx + 0.5) * colW;
+const hasOlderListed = census.listing.state.startsWith("listed-older") && census.listing.launched_at;
+const olderMonth = hasOlderListed ? fmtDateShort(census.listing.launched_at!) + " " + census.listing.launched_at!.slice(0, 4) : "";
+const startLbl = waveMints.length ? fmtDateShort(waveMints[0].launched_at) : "";
+const endLbl = waveMints.length ? fmtDateShort(waveMints[waveMints.length - 1].launched_at) : "";
+---
+
+<div class="burst-wrap" data-burst-root={id}>
+  <svg viewBox={`0 0 ${W} ${H}`} class="burst-svg" role="img" aria-label={`Launch timeline for ${census.label}`}>
+    <defs>
+      <linearGradient id={`${id}-peak`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#8dc63f" stop-opacity="0.22" />
+        <stop offset="100%" stop-color="#8dc63f" stop-opacity="0.02" />
+      </linearGradient>
+    </defs>
+
+    {/* Subtle horizontal baseline & grid */}
+    <line x1={PAD_L} y1={PAD_T + plotH} x2={W - PAD_R} y2={PAD_T + plotH} stroke="#dfe5dc" stroke-width="1" />
+    <line x1={PAD_L} y1={PAD_T + plotH * 0.5} x2={W - PAD_R} y2={PAD_T + plotH * 0.5} stroke="#eef2eb" stroke-width="1" stroke-dasharray="3 4" />
+
+    {/* Peak-hour vertical highlight column */}
+    {
+      c && c.peak_hour > 1 && (
+        <g>
+          <rect
+            x={peakX - Math.max(10, colW * 0.9)}
+            y={PAD_T - 4}
+            width={Math.max(20, colW * 1.8)}
+            height={plotH + 4}
+            rx="6"
+            fill={`url(#${id}-peak)`}
+          />
+          <g transform={`translate(${Math.min(W - 138, Math.max(PAD_L + 4, peakX - 58))}, 7)`}>
+            <rect x="0" y="0" width="124" height="21" rx="10.5" fill="#11382b" />
+            <text x="62" y="14" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="600" font-family="Inter, sans-serif">
+              {c.peak_hour} launches / 1h
+            </text>
+          </g>
+        </g>
+      )
+    }
+
+    {/* Older CoinGecko listing pin (off-axis left) */}
+    {
+      hasOlderListed && (
+        <g>
+          <line x1={PAD_L - 10} y1={PAD_T + 8} x2={PAD_L - 10} y2={PAD_T + plotH + 4} stroke="#d4ddd0" stroke-width="1" stroke-dasharray="2 3" />
+          <circle cx="38" cy={PAD_T + plotH - 6} r="5" fill="#8dc63f" stroke="#11382b" stroke-width="1.4" />
+          <rect x="4" y={PAD_T + plotH - 34} width="72" height="20" rx="6" fill="#eef7e1" stroke="#cbe4a8" stroke-width="1" />
+          <text x="40" y={PAD_T + plotH - 21} text-anchor="middle" fill="#2c5209" font-size="9.5" font-weight="600">
+            CG Listed
+          </text>
+          <text x="38" y={H - 8} text-anchor="middle" fill="#6d7c74" font-size="9.5" font-family="JetBrains Mono, monospace">
+            {olderMonth}
+          </text>
+        </g>
+      )
+    }
+
+    {/* Vertical bar silhouettes behind dots for crisp density reading */}
+    {
+      bins.map((b, i) => {
+        if (!b.length) return null;
+        const h = Math.max(4, (b.length / maxBin) * (plotH - 8));
+        const x = PAD_L + (i + 0.5) * colW;
+        return (
+          <rect
+            x={x - Math.min(3.4, colW * 0.28)}
+            y={PAD_T + plotH - h - 2}
+            width={Math.min(6.8, colW * 0.56)}
+            height={h}
+            rx="3"
+            fill={i === peakIdx ? "#dce9cf" : "#edf1ea"}
+          />
+        );
+      })
+    }
+
+    {/* Launch dots */}
+    {
+      dots.map((d) => (
+        <circle
+          cx={d.x}
+          cy={d.y}
+          r={d.r}
+          fill={d.fill}
+          stroke={d.stroke}
+          stroke-width={d.sw}
+          class="burst-dot"
+          style={`animation-delay:${Math.min(480, d.bin * 9)}ms;transform-origin:${d.x}px ${d.y}px;`}
+          data-tip={d.tip}
+          data-mint={d.mint}
+        />
+      ))
+    }
+
+    {/* Callout pill for Leader */}
+    {
+      specialCoords.leader && (
+        <g pointer-events="none">
+          <circle cx={specialCoords.leader.x} cy={specialCoords.leader.y} r="8.5" fill="none" stroke={specialCoords.leader.tone === "amber" ? "#c26b08" : "#11382b"} stroke-width="1.2" stroke-dasharray="2 2" opacity="0.7" />
+        </g>
+      )
+    }
+
+    {/* Bottom Axis Labels */}
+    <text x={PAD_L} y={H - 8} fill="#7c8a82" font-size="10" font-family="JetBrains Mono, monospace">
+      {startLbl}
+    </text>
+    <text x={W - PAD_R} y={H - 8} text-anchor="end" fill="#7c8a82" font-size="10" font-family="JetBrains Mono, monospace">
+      {endLbl === startLbl ? `${endLbl} (same day)` : endLbl}
+    </text>
+  </svg>
+
+  {/* Interactive hover tooltip & crisp visual legend */}
+  <div class="burst-meta">
+    <div class="burst-legend">
+      <span class="leg"><i style="background:#c8d2c5"></i>Same-name ({c?.n ?? 0})</span>
+      {c?.trending.rank && <span class="leg"><i style="background:#11382b"></i>Trending #{c.trending.rank}</span>}
+      {
+        c?.leader && (
+          <span class="leg">
+            <i style={census.wash.flagged ? "background:#fef4e4;border:1.5px solid #c26b08" : "background:#11382b;border:1.5px solid #8dc63f"}></i>
+            Leader #{c.leader.rank}{census.wash.flagged && census.wash.leader_holders != null ? ` (${census.wash.leader_holders} holders)` : ""}
+          </span>
+        )
+      }
+      {census.listing.state !== "no-listed-mint" && <span class="leg"><i style="background:#8dc63f"></i>CoinGecko listed</span>}
+      {lookalikeSet.size > 0 && <span class="leg"><i style="background:#f5d5a3;border:1px solid #c26b08"></i>Look-alike addr ({lookalikeSet.size})</span>}
+    </div>
+    <div class="burst-tip mono" data-burst-tip>Hover any dot to inspect mint</div>
+  </div>
+</div>
+
+<style>
+  .burst-wrap {
+    width: 100%;
+  }
+  .burst-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+  .burst-dot {
+    animation: dotPop 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    cursor: pointer;
+    transition: opacity 120ms ease;
+  }
+  .burst-dot:hover {
+    opacity: 0.78;
+  }
+  .burst-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+  .burst-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .leg {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .leg i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .burst-tip {
+    font-size: 11px;
+    color: var(--ink-3);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-burst-root]").forEach((root) => {
+    const tipEl = root.querySelector<HTMLElement>("[data-burst-tip]");
+    if (!tipEl) return;
+    const defaultText = tipEl.textContent || "";
+    root.querySelectorAll<SVGCircleElement>("[data-tip]").forEach((dot) => {
+      dot.addEventListener("mouseenter", () => {
+        tipEl.textContent = dot.dataset.tip || defaultText;
+        tipEl.style.color = "#11382b";
+      });
+      dot.addEventListener("mouseleave", () => {
+        tipEl.textContent = defaultText;
+        tipEl.style.color = "";
+      });
+      dot.addEventListener("click", () => {
+        if (dot.dataset.mint) window.open(`https://solscan.io/token/${dot.dataset.mint}`, "_blank", "noopener");
+      });
+    });
+  });
+</script>

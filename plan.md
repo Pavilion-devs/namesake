@@ -35,9 +35,9 @@
 - [x] **Urgent — Workflow hardening (§3):**
   - [x] Harden GitHub Actions workflows (fail on exhausted push retry, remove unused anchor secret from sweep/census, add thread gen to daily)
 - [x] **Urgent — Live collection (§3):** `COINGECKO_API_KEY` and `ANCHOR_KEYPAIR_B58` Actions secrets configured; live `sweep` dispatched on 13 Dec
-- [ ] Generated outputs (§5): `thread.ts` daily X thread + Web Intent (**done**), `og.tsx` Satori cards (with UI), clip (stretch / cut first)
-- [ ] UX + UI (§6): Astro/Vercel site with **instant ticker/mint lookup**, signature burst strip-plot + address diff card, `/leaderboard`, `/index`, `/method`, `/verify`, `/embed/[slug]`
-- [ ] Mainnet anchor upgrade (optional 0.01 SOL before final submission)
+- [x] Generated outputs (§5): `thread.ts` daily X thread + Web Intent (**done**), Satori + Resvg 1200×630 OG PNG cards (`/og/today.png` + `/og/[slug].png`, **done**), clip (stretch / cut first)
+- [x] UX + UI (§6): Direction B (Editorial Light Analytics) Astro site built in `site/` (201 static pages) with instant ticker/mint lookup (`/lookup-index.json`), interactive Spotlight Launch-Burst Strip Plot, Address Mimicry + Solana RPC card, Rising Now, `/n/[slug]`, `/leaderboard` with archive date picker, `/weekly` index + threads, `/verify` live browser SHA-256 + Solana RPC check, `/method`, `/embed/[slug]`, and `vercel.json`
+- [ ] Deploy live on Vercel + optional mainnet anchor upgrade (0.01 SOL before final submission)
 - [ ] Package and submit (§7): README with "Judges: 3-minute tour", screenshots, ≤3-min video, Earn submission by 15 Dec 18:00 UTC
 
 ---
