@@ -1,103 +1,89 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Icon from "../components/Icon.astro";
 import Attribution from "../components/Attribution.astro";
 import { CFG } from "../../../engine/config.js";
-import { BANNED } from "../../../engine/policy.js";
+import { BANNED, TOKEN_LABEL_WARN } from "../../../engine/policy.js";
 
 const endpoints = [
-  { ep: "/onchain/networks/solana/trending_pools", tier: "Demo+", role: "Trigger list (pages 1–3) every 6 hours" },
-  { ep: "/onchain/search/pools", tier: "Analyst", role: `Paged up to ${CFG.search.pageCap} pages past the 10-page Demo cap until ${CFG.search.emptyStreakStop} empty-new pages` },
-  { ep: "/onchain/pools/megafilter", tier: "Analyst", role: "Hourly newest-first Solana sweep (~1,500 launches/hr) for overlap + Rising Swarms" },
-  { ep: "/onchain/networks/solana/tokens/{mint}/info", tier: "Demo+", role: "Holders, gt_verified & launchpad status for trending, leader, and listed mints" },
-  { ep: "/onchain/networks/solana/pools/multi/{pools}", tier: "Demo+", role: "Current volume & reserves for mints found only by the hourly sweep" },
-  { ep: "/coins/list?include_platform=true", tier: "Demo+", role: "Confirms a CoinGecko coin ID actually maps to this exact Solana mint" },
+  { ep: "/onchain/networks/solana/trending_pools", tier: "Demo+", role: "Trending trigger list (pages 1–3) every 6 hours" },
+  { ep: "/onchain/search/pools", tier: "Analyst", role: `Paged up to ${CFG.search.pageCap} pages past the 10-page Demo cap until ${CFG.search.emptyStreakStop} pages in a row add no new token` },
+  { ep: "/onchain/pools/megafilter", tier: "Analyst", role: "Hourly newest-first Solana sweep (~1,500 launches/hr) for overlap verification and forming waves" },
+  { ep: "/onchain/networks/solana/tokens/{mint}/info", tier: "Demo+", role: "Holder count, gt_verified, and launchpad details for key tokens" },
+  { ep: "/onchain/networks/solana/pools/multi/{pools}", tier: "Demo+", role: "Current volume and reserve data for tokens found only by the hourly sweep" },
+  { ep: "/coins/list?include_platform=true", tier: "Demo+", role: "Verifies a CoinGecko coin ID actually points to this exact Solana mint address" },
 ];
 ---
 
-<Layout title="Methodology & Limits — Namesake" activeNav="method">
-  <section class="card reveal" style="--d:0;margin-bottom:14px;">
-    <div class="eyebrow"><Icon name="book" size={12} /> Transparent Method</div>
-    <h1 class="h1" style="margin-top:4px;">Every Number Is Reproducible</h1>
-    <p style="margin:6px 0 0;color:var(--ink-2);max-width:740px;">
-      Namesake counts exact same-name Solana tokens via two independent CoinGecko sources, cross-checks Solana mint addresses &amp; Token-2022/Metaplex metadata on-chain, and anchors daily snapshots through SPL Memo.
+<Layout title="Method & Limits — Namesake" activeNav="method">
+  <section class="card reveal" style="--d:0;margin-bottom:16px;">
+    <h1 class="h1">Method and known limits</h1>
+    <p style="margin:8px 0 0;color:var(--ink-2);max-width:740px;">
+      Namesake counts exact same-name Solana tokens using two independent CoinGecko sources, inspects Solana mints and metadata on-chain, and anchors daily snapshots through SPL Memo. Every threshold below is read straight from the engine config.
     </p>
   </section>
 
-  {/* Visual 4-Step Pipeline Strip */}
-  <section class="kpi-grid" style="margin-bottom:14px;">
-    <div class="card reveal" style="--d:1;padding:16px;">
-      <span class="badge badge-forest mono" style="margin-bottom:8px;">01 · Hourly Sweep</span>
-      <h3 class="h3">Megafilter Index</h3>
-      <p style="margin:4px 0 0;font-size:12.5px;color:var(--ink-2);">Pages newest Solana pools hourly into a rolling 7-day index and detects pre-trending Rising Swarms.</p>
-    </div>
-    <div class="card reveal" style="--d:2;padding:16px;">
-      <span class="badge badge-forest mono" style="margin-bottom:8px;">02 · 6h Census</span>
-      <h3 class="h3">Two-Source Count</h3>
-      <p style="margin:4px 0 0;font-size:12.5px;color:var(--ink-2);">Exhaustive search pagination merged with the hourly sweep. Counts stay "≥N" unless overlap ≥95% (n≥10).</p>
-    </div>
-    <div class="card reveal" style="--d:3;padding:16px;">
-      <span class="badge badge-amber mono" style="margin-bottom:8px;">03 · Solana Forensics</span>
-      <h3 class="h3">Mint &amp; Metadata</h3>
-      <p style="margin:4px 0 0;font-size:12.5px;color:var(--ink-2);">Case-insensitive 4+4 look-alike scan vs 50 random bootstrap draws (p≤0.05) + mainnet RPC metadata URI &amp; authority check.</p>
-    </div>
-    <div class="card reveal" style="--d:4;padding:16px;">
-      <span class="badge badge-lime mono" style="margin-bottom:8px;">04 · Daily Anchor</span>
-      <h3 class="h3">SPL Memo Receipt</h3>
-      <p style="margin:4px 0 0;font-size:12.5px;color:var(--ink-2);">SHA-256 hashes of every snapshot and daily aggregate are anchored on Solana and verifiable in browser.</p>
-    </div>
+  {/* Plain numbered editorial sequence (no decorative 01-04 badges) */}
+  <section class="card reveal" style="--d:1;margin-bottom:16px;">
+    <h2 class="h2" style="margin-bottom:12px;">How each count is produced</h2>
+    <ol class="method-steps">
+      <li>
+        <strong>Hourly new-pool sweep.</strong> Megafilter pages newest Solana pools every hour into a rolling 7-day name index and detects waves forming before they trend.
+      </li>
+      <li>
+        <strong>Six-hourly census.</strong> Each trending name (after NFKC, casefold, and zero-width stripping) is searched to exhaustion and merged with the hourly sweep. Counts stay labeled as a minimum (<span class="mono">≥</span>) unless search finishes naturally and agrees ≥95% with at least 10 sweep-window launches.
+      </li>
+      <li>
+        <strong>Solana mint and metadata checks.</strong> Within each wave, case-insensitive 4-character prefix/suffix matches (excluding learned launchpad vanity suffixes like <span class="mono">…pump</span> and <span class="mono">…bonk</span>) are compared against {CFG.address.controlDraws} deterministic random samples of unrelated launches (<span class="mono">p ≤ {CFG.address.maxPValue}</span>). Key mints are checked on mainnet RPC for Token-2022/Metaplex metadata URIs and mint/freeze authority status.
+      </li>
+      <li>
+        <strong>Daily SPL Memo anchor.</strong> At 00:45 UTC, each day's aggregate and snapshots are SHA-256 hashed and anchored on Solana so anyone can re-hash and verify them in the browser.
+      </li>
+    </ol>
   </section>
 
-  {/* Exact Thresholds + Language Policy */}
-  <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:14px;">
+  {/* Thresholds + Neutral Language Policy */}
+  <section class="two-col" style="margin-bottom:16px;">
     <div class="card reveal" style="--d:2">
-      <h2 class="h2" style="margin-bottom:10px;">Engine Thresholds (Live from Config)</h2>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px;">
+      <h2 class="h2" style="margin-bottom:12px;">Engine thresholds</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13.5px;">
         <div class="cfg-pill"><span>Normalization</span><strong class="mono">NFKC + ZW strip</strong></div>
         <div class="cfg-pill"><span>Wave gap split</span><strong class="mono">&gt; {CFG.wave.gapDays} days</strong></div>
         <div class="cfg-pill"><span>Peak burst window</span><strong class="mono">{CFG.wave.burstWindowMin} min</strong></div>
         <div class="cfg-pill"><span>Search cap (fresh)</span><strong class="mono">{CFG.search.pageCap} pages</strong></div>
-        <div class="cfg-pill"><span>Exact count floor</span><strong class="mono">≥95% (n≥{CFG.floor.minOverlapSample})</strong></div>
-        <div class="cfg-pill"><span>Bootstrap control</span><strong class="mono">{CFG.address.controlDraws} draws · p≤{CFG.address.maxPValue}</strong></div>
-        <div class="cfg-pill"><span>Wash holder flag</span><strong class="mono">≤{CFG.wash.maxHoldersForFlag}h &amp; ≥$1M</strong></div>
-        <div class="cfg-pill"><span>Dormant threshold</span><strong class="mono">&lt;${CFG.exit.dormantVolumeUsd} (&gt;{CFG.exit.minAgeHours}h)</strong></div>
+        <div class="cfg-pill"><span>Full count rule</span><strong class="mono">≥95% (n≥{CFG.floor.minOverlapSample})</strong></div>
+        <div class="cfg-pill"><span>Control samples</span><strong class="mono">{CFG.address.controlDraws} · p≤{CFG.address.maxPValue}</strong></div>
+        <div class="cfg-pill"><span>Low-holder note</span><strong class="mono">≤{CFG.wash.maxHoldersForFlag}h &amp; ≥$1M</strong></div>
+        <div class="cfg-pill"><span>Dormant (&gt;{CFG.exit.minAgeHours}h)</span><strong class="mono">&lt;${CFG.exit.dormantVolumeUsd} vol</strong></div>
       </div>
     </div>
 
     <div class="card reveal" style="--d:3">
-      <h2 class="h2" style="margin-bottom:10px;">Strict Neutral Language Policy</h2>
-      <p style="margin:0 0 10px;font-size:12.5px;color:var(--ink-2);">
-        Namesake describes observable on-chain facts — it never accuses deployers or labels tokens as frauds. Automated CI tests fail the build if any generated text uses a banned word.
+      <h2 class="h2" style="margin-bottom:8px;">Neutral language policy</h2>
+      <p style="margin:0 0 12px;font-size:14px;color:var(--ink-2);">
+        Namesake describes observable facts and never accuses deployers or labels tokens as frauds. Automated tests fail the build if generated copy contains a banned word.
       </p>
-      <div style="margin-bottom:10px;">
-        <div class="eyebrow" style="margin-bottom:5px;color:var(--lime-ink);">Allowed Descriptive Terms</div>
-        <div style="display:flex;flex-wrap:wrap;gap:5px;">
-          {["same-name token", "listed / unlisted on CoinGecko", "look-alike address", "reported volume", "launch rank"].map((w) => (
-            <span class="badge badge-lime">{w}</span>
-          ))}
-        </div>
-      </div>
-      <div>
-        <div class="eyebrow" style="margin-bottom:5px;color:var(--amber-ink);">Banned Words (Build-Failing Lint)</div>
-        <div style="display:flex;flex-wrap:wrap;gap:5px;">
-          {BANNED.slice(0, 12).map((w) => (
-            <span class="badge badge-amber mono">{w}</span>
-          ))}
-        </div>
-      </div>
+      <p style="margin:0 0 8px;font-size:13.5px;">
+        <strong>Descriptive terms used:</strong> same-name token, listed / not listed on CoinGecko, look-alike address, reported volume, launch order.
+      </p>
+      <p style="margin:0 0 8px;font-size:13.5px;color:var(--ink-2);">
+        <strong>Banned in generated copy:</strong> <span class="mono">{BANNED.join(", ")}</span>.
+      </p>
+      <p class="caption" style="margin:0;">
+        Warned against on individual token labels (allowed only in general caveats): <span class="mono">{TOKEN_LABEL_WARN.join(", ")}</span>.
+      </p>
     </div>
   </section>
 
-  {/* CoinGecko Endpoint Map */}
+  {/* CoinGecko Endpoints */}
   <section class="card reveal" style="--d:4">
-    <h2 class="h2" style="margin-bottom:10px;">CoinGecko API Endpoints Used</h2>
+    <h2 class="h2" style="margin-bottom:12px;">CoinGecko API endpoints used</h2>
     <div class="table-wrap">
-      <table class="data-table">
+      <table class="data-table sticky-first">
         <thead>
           <tr>
             <th>Endpoint</th>
-            <th>Tier</th>
-            <th>Role in Pipeline</th>
+            <th>Plan</th>
+            <th>Use in Namesake</th>
           </tr>
         </thead>
         <tbody>
@@ -113,23 +99,35 @@ const endpoints = [
         </tbody>
       </table>
     </div>
-    <Attribution methodNote="Derived aggregates only — raw CoinGecko API responses are never redistributed · Prior art: Mobula isOGCoin" />
+    <Attribution methodNote="Publishes derived metrics only, never raw API responses. Prior art for first-of-name: Mobula isOGCoin." />
   </section>
 </Layout>
 
 <style>
+  .method-steps {
+    margin: 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--ink-2);
+    font-size: 15px;
+  }
+  .method-steps strong {
+    color: var(--ink);
+  }
   .cfg-pill {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 8px 10px;
+    padding: 9px 11px;
     border-radius: 9px;
     background: var(--surface-subtle);
     border: 1px solid var(--border);
   }
   .cfg-pill span {
     color: var(--ink-2);
-    font-size: 12px;
+    font-size: 13px;
   }
 </style>

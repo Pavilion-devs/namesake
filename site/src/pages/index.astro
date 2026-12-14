@@ -1,241 +1,216 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Icon from "../components/Icon.astro";
+import Headline from "../components/Headline.astro";
 import BurstChart from "../components/BurstChart.astro";
 import AddressPanel from "../components/AddressPanel.astro";
 import Attribution from "../components/Attribution.astro";
-import { fmtDateShort, fmtPct, fmtUsd, getSiteData, listingMeta, safeName } from "../lib/data";
+import {
+  fmtDateShort,
+  fmtNum,
+  fmtPct,
+  fmtUsd,
+  getSiteData,
+  listingMeta,
+  methodCaption,
+  ordinal,
+  safeName,
+} from "../lib/data";
 
 const data = getSiteData();
 const pt = data.livePoint;
-const freshWaves = data.latest.names
+const allFreshWaves = data.latest.names
   .filter((n) => !n.trending.established && n.current && safeName(n).safe)
   .sort((a, b) => (b.current?.n ?? 0) - (a.current?.n ?? 0));
 
-// Build spotlight switcher: top 4 live waves + latest archive lookalike wave (e.g. MOONCAT) if not already in top 4
-const spotlightWaves = freshWaves.slice(0, 4).map((c) => ({
+// Waves >= 5 tokens (consistent with our definition of a wave everywhere)
+const wavesToday = allFreshWaves.filter((n) => (n.current?.n ?? 0) >= 5);
+
+const spotlightWaves = wavesToday.slice(0, 5).map((c) => ({
   slug: c.slug,
   label: safeName(c).label,
   census: c,
   date: data.latest.run.at.slice(0, 10),
-  tag: c.address?.exceeds_control ? "Look-alike" : c.wash.flagged ? "Wash leader" : c.listing.state === "listed-in-wave" ? "Listed" : "Unlisted",
-  isArchive: false,
 }));
 
 const latestLookalike = data.lookalikeWaves[0] ?? null;
-if (latestLookalike && !spotlightWaves.some((w) => w.slug === latestLookalike.slug)) {
-  spotlightWaves.push({
-    slug: latestLookalike.slug,
-    label: latestLookalike.displayLabel,
-    census: latestLookalike.census,
-    date: latestLookalike.date,
-    tag: `Look-alike · ${fmtDateShort(latestLookalike.date)}`,
-    isArchive: true,
-  });
-}
-
-const defaultSpotlight = spotlightWaves[0];
-const maxN = Math.max(1, ...freshWaves.map((n) => n.current?.n ?? 0));
 const latestThread = data.threads[0] ?? null;
 const risingTop = data.risingSafe.slice(0, 5);
 const maxRising = Math.max(1, ...risingTop.map((r) => r.count));
+const maxN = Math.max(1, ...wavesToday.map((n) => n.current?.n ?? 0));
+const sampleMint = latestLookalike?.census.mints[213]?.mint ?? wavesToday[0]?.mints[10]?.mint ?? "";
+const siteBase = Astro.site?.toString().replace(/\/$/, "") ?? "";
 ---
 
-<Layout title="Namesake — Solana Same-Name Token Census" activeNav="today">
-  {/* Hero KPI Bento Row — Direction B */}
-  <section class="kpi-grid" aria-label="Today's census metrics">
-    <div class="card card-forest kpi-card reveal" style="--d:0">
-      <div class="kpi-top">
-        <span class="kpi-label">Swarm Rate</span>
-        <span class="kpi-icon"><Icon name="layers" size={15} /></span>
-      </div>
-      <div class="kpi-val" data-countup={Math.round((pt.swarm_rate ?? 0) * 100)} data-suffix="%">
-        {fmtPct(pt.swarm_rate)}
-      </div>
-      <div class="kpi-sub muted">
-        {freshWaves.filter((n) => (n.current?.n ?? 0) >= 5).length} of {pt.names_tracked} fresh trending names ≥5 copies
-      </div>
-    </div>
+<Layout title="Namesake — Same-Name Token Waves on Solana" activeNav="today">
+  {/* 1. One plain line saying what Namesake is */}
+  <section class="reveal" style="--d:0;margin-bottom:14px;">
+    <p style="margin:0 0 12px;font-size:17px;color:var(--ink-2);max-width:740px;">
+      When a Solana token trends, dozens of tokens with the same name launch around it. <strong style="color:var(--ink);">Namesake counts them.</strong>
+    </p>
 
-    <div class="card kpi-card reveal" style="--d:1">
-      <div class="kpi-top">
-        <span class="kpi-label">Median Wave</span>
-        <span class="kpi-icon"><Icon name="activity" size={15} /></span>
+    {/* Front-door Search: paste a token name or mint address */}
+    <div class="front-search-card" data-front-root>
+      <div class="front-search-box">
+        <Icon name="search" size={18} class="muted" />
+        <input
+          type="search"
+          class="front-search-input"
+          placeholder="Paste a token name or Solana mint address…"
+          aria-label="Paste a token name or Solana mint address"
+          autocomplete="off"
+          data-front-search
+        />
       </div>
-      <div class="kpi-val" data-countup={pt.median_wave_size ?? 0}>
-        {pt.median_wave_size ?? "—"}
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:9px;font-size:13px;color:var(--ink-3);">
+        <span>Try:</span>
+        <button type="button" class="try-link" data-try-query="TwoStrangers">TwoStrangers</button>
+        <button type="button" class="try-link" data-try-query="MOONCAT">MOONCAT</button>
+        {sampleMint && (
+          <button type="button" class="try-link mono" data-try-query={sampleMint}>
+            {sampleMint.slice(0, 4)}…{sampleMint.slice(-4)} (mint)
+          </button>
+        )}
       </div>
-      <div class="kpi-sub">Up to {freshWaves[0]?.counts.is_floor ? "≥" : ""}{freshWaves[0]?.current?.n ?? 0} same-name tokens</div>
-    </div>
-
-    <div class="card kpi-card reveal" style="--d:2">
-      <div class="kpi-top">
-        <span class="kpi-label">Unlisted Volume</span>
-        <span class="kpi-icon"><Icon name="shield-check" size={15} /></span>
-      </div>
-      <div class="kpi-val" data-countup={Number(((pt.unlisted_share ?? 0) * 100).toFixed(1))} data-dp="1" data-suffix="%">
-        {fmtPct(pt.unlisted_share, 1)}
-      </div>
-      <div class="kpi-sub">{fmtPct(pt.no_listed_rate)} of waves have no CoinGecko listing</div>
-    </div>
-
-    <div class="card kpi-card reveal" style="--d:3">
-      <div class="kpi-top">
-        <span class="kpi-label">Wash-Flagged Leaders</span>
-        <span class="kpi-icon amber"><Icon name="alert" size={15} /></span>
-      </div>
-      <div class="kpi-val" data-countup={Math.round((pt.wash_leader_rate ?? 0) * 100)} data-suffix="%">
-        {fmtPct(pt.wash_leader_rate)}
-      </div>
-      <div class="kpi-sub">≤50-holder mints leading reported volume</div>
+      <div class="front-answer" data-front-answer style="display:none;"></div>
     </div>
   </section>
 
-  {/* Featured Investigation Bento Row */}
-  <section class="bento-main" style="margin-top:14px;">
-    {/* Left Wide Card: Interactive Census Spotlight */}
-    <div class="card reveal" style="--d:2">
-      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
-        <div class="filter-row" role="tablist" aria-label="Spotlight waves">
-          {
-            spotlightWaves.map((w, i) => (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={i === 0 ? "true" : "false"}
-                class:list={["chip", { active: i === 0 }]}
-                data-spot-tab={w.slug}
-              >
-                <span>{w.label}</span>
-                <span class="mono" style="opacity:0.78;">
-                  {w.census.counts.is_floor ? "≥" : ""}
-                  {w.census.current?.n ?? 0}
-                </span>
-                {w.isArchive && <span style="width:6px;height:6px;border-radius:50%;background:#e08619;display:inline-block;"></span>}
-              </button>
-            ))
-          }
-        </div>
+  {/* 2. Spotlight Story First: large editorial headline + labelled timeline + other waves under chart */}
+  <section class="card reveal" style="--d:1;margin-bottom:16px;">
+    {
+      spotlightWaves.map((w, idx) => {
+        const c = w.census;
+        const embedSnippet = `<iframe src="${siteBase}/embed/${w.slug}" width="520" height="330" frameborder="0" style="border-radius:14px;"></iframe>`;
+        return (
+          <div data-spot-panel={w.slug} style={idx === 0 ? "" : "display:none;"}>
+            <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px;">
+              <div style="max-width:760px;">
+                <Headline text={c.headline} tag="h1" />
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0;">
+                <a href={`/n/${w.slug}`} class="btn btn-primary btn-sm">
+                  Full census card
+                  <Icon name="arrow-up-right" size={13} />
+                </a>
+                <a href={`/og/${w.slug}.png`} download={`namesake-${w.slug}.png`} class="btn btn-sm">
+                  <Icon name="download" size={13} />
+                  PNG
+                </a>
+                <button type="button" class="btn btn-sm" data-copy={embedSnippet}>
+                  <Icon name="code" size={13} />
+                  Embed
+                </button>
+              </div>
+            </div>
+
+            <BurstChart census={c} id={`spot-${w.slug}`} />
+
+            <p class="caption" style="margin:10px 0 0;">
+              {methodCaption(c)}
+            </p>
+          </div>
+        );
+      })
+    }
+
+    {/* Name switcher row UNDER the chart */}
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+      <span style="font-size:13px;font-weight:600;color:var(--ink-3);margin-right:4px;">Other waves today:</span>
+      <div class="filter-row" role="tablist" aria-label="Switch featured wave">
         {
-          latestThread && (
-            <a href="/weekly#daily-thread" class="btn btn-sm">
-              <Icon name="share" size={12} />
-              Daily Thread
-            </a>
-          )
+          spotlightWaves.map((w, i) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={i === 0 ? "true" : "false"}
+              class:list={["chip", { active: i === 0 }]}
+              data-spot-tab={w.slug}
+            >
+              <span>{w.label}</span>
+              <span class="mono" style="opacity:0.8;">
+                {w.census.counts.is_floor ? "≥" : ""}
+                {w.census.current?.n ?? 0}
+              </span>
+            </button>
+          ))
         }
       </div>
-
-      {
-        spotlightWaves.map((w, idx) => {
-          const c = w.census;
-          const cur = c.current!;
-          const lm = listingMeta(c.listing.state);
-          const growth = data.waveMap.get(w.slug)?.history ?? [];
-          const embedSnippet = `<iframe src="${Astro.site?.toString().replace(/\/$/, "") ?? ""}/embed/${w.slug}" width="520" height="320" frameborder="0" style="border-radius:14px;"></iframe>`;
-          return (
-            <div data-spot-panel={w.slug} style={idx === 0 ? "" : "display:none;"}>
-              <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;">
-                <div style="max-width:600px;">
-                  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px;">
-                    <span class="eyebrow">
-                      {w.isArchive ? `Archive Spotlight · ${fmtDateShort(w.date)}` : `Today's Census Spotlight · ${fmtDateShort(w.date)}`}
-                    </span>
-                    <span class={`badge badge-${lm.tone}`}>{lm.short}</span>
-                    {c.wash.flagged && (
-                      <span class="badge badge-amber">
-                        <Icon name="alert" size={11} />
-                        Leader: {c.wash.leader_holders} holders
-                      </span>
-                    )}
-                    {growth.length >= 2 && (
-                      <span class="badge badge-neutral mono">
-                        {growth.map((g) => g.n).join(" → ")}
-                      </span>
-                    )}
-                  </div>
-                  <h1 class="h1" style="font-size:clamp(19px,2vw,24px);">{c.headline}</h1>
-                </div>
-
-                <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                  <a href={`/n/${w.slug}`} class="btn btn-primary btn-sm">
-                    Full Card
-                    <Icon name="arrow-up-right" size={13} />
-                  </a>
-                  <a href={`/og/${w.slug}.png`} download={`namesake-${w.slug}.png`} class="btn btn-sm" title="Download 1200×630 share card">
-                    <Icon name="download" size={12} />
-                    PNG
-                  </a>
-                  <button type="button" class="btn btn-sm" data-copy={embedSnippet} title="Copy iframe embed code">
-                    <Icon name="code" size={12} />
-                    Embed
-                  </button>
-                </div>
-              </div>
-
-              {/* Compact Visual Stat Pills (illustrative, minimal words) */}
-              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px;">
-                <div class="stat-pill">
-                  <span class="stat-pill-k"><Icon name="layers" size={12} /> Same-Name</span>
-                  <span class="stat-pill-v mono">{c.counts.is_floor ? "≥" : ""}{cur.n}</span>
-                </div>
-                <div class="stat-pill">
-                  <span class="stat-pill-k"><Icon name="flame" size={12} /> Peak Hour</span>
-                  <span class="stat-pill-v mono">{cur.peak_hour}/hr</span>
-                </div>
-                <div class="stat-pill">
-                  <span class="stat-pill-k"><Icon name="activity" size={12} /> Trending Rank</span>
-                  <span class="stat-pill-v mono">{cur.trending.rank ? `#${cur.trending.rank}` : "Older"}</span>
-                </div>
-                <div class="stat-pill">
-                  <span class="stat-pill-k"><Icon name="trophy" size={12} /> Vol Leader</span>
-                  <span class="stat-pill-v mono">
-                    {cur.leader ? `#${cur.leader.rank} · ${Math.round(cur.leader.share * 100)}%` : "—"}
-                  </span>
-                </div>
-              </div>
-
-              <BurstChart census={c} id={`spot-burst-${w.slug}`} />
-
-              <Attribution
-                methodNote={`${c.enumeration.pages} search pages${c.enumeration.overlap.ratio != null ? ` · ${Math.round(c.enumeration.overlap.ratio * 100)}% sweep overlap` : ""} · ${c.counts.is_floor ? "Floor count" : "Exact count"}`}
-              />
-            </div>
-          );
-        })
-      }
     </div>
 
-    {/* Right Stack: Address Mimicry + Rising Now */}
-    <div class="side-stack">
-      <AddressPanel census={defaultSpotlight.census} fallbackWave={latestLookalike} showHeaderLink={true} />
+    <Attribution />
+  </section>
 
-      <div class="card reveal" style="--d:4">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
-          <div style="display:flex;align-items:center;gap:7px;">
-            <span class="kpi-icon" style="width:26px;height:26px;background:var(--lime-bg);color:var(--lime-ink);">
-              <Icon name="flame" size={14} />
-            </span>
+  {/* 3. Editorial Row: Today in one post (Media track showcase) + Featured case (MOONCAT) & Forming now */}
+  <section class="two-col" style="margin-bottom:16px;">
+    {
+      latestThread && (
+        <div class="card reveal" style="--d:2">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
             <div>
-              <h3 class="h3">Rising Now</h3>
-              <div style="font-size:11.5px;color:var(--ink-3);">Forming in last {data.risingRaw.window_hours}h · before trending</div>
+              <h2 class="h2">Today in one post</h2>
+              <p class="caption" style="margin:2px 0 0;">Auto-written daily note from {latestThread.date} census data (zero LLM).</p>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm" data-copy={latestThread.tweets[0]}>
+                <Icon name="copy" size={13} />
+                Copy
+              </button>
+              <a href={latestThread.x_intent_url} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                <Icon name="share" size={13} />
+                Post to X
+              </a>
             </div>
           </div>
-          <span class="badge badge-lime mono">{risingTop.length} active</span>
+
+          <div style="background:var(--surface-subtle);border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-size:14.5px;white-space:pre-line;color:var(--ink);line-height:1.55;">
+            {latestThread.tweets[0]}
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:13px;">
+            <span class="caption">Checked against our neutral-language lint.</span>
+            <a href="/weekly#daily-thread" style="font-weight:600;color:var(--forest);">
+              Read full {latestThread.tweets.length}-post thread →
+            </a>
+          </div>
+        </div>
+      )
+    }
+
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      {
+        latestLookalike && (
+          <AddressPanel
+            census={latestLookalike.census}
+            title={`Featured case: ${latestLookalike.displayLabel}, ${fmtDateShort(latestLookalike.date)}`}
+            subtitle="Same-name tokens that also shared contract-address prefixes and suffixes."
+            linkHref={`/n/${latestLookalike.slug}`}
+            linkLabel="Open case"
+          />
+        )
+      }
+
+      <div class="card reveal" style="--d:3">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+          <div>
+            <h2 class="h2" style="font-size:20px;">Forming now</h2>
+            <p class="caption" style="margin:2px 0 0;">Same-name waves launching in the last {data.risingRaw.window_hours}h before trending.</p>
+          </div>
+          <span class="badge badge-neutral mono">{risingTop.length} active</span>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;flex-direction:column;gap:9px;">
           {
             risingTop.map((r, i) => (
-              <div style="display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:8px;">
-                <span class="mono" style="font-size:11.5px;color:var(--ink-3);">{i + 1}.</span>
+              <div style="display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;gap:8px;">
+                <span class="mono" style="font-size:12.5px;color:var(--ink-3);">{i + 1}.</span>
                 <div style="min-width:0;">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-                    <span style="font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                    <span style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                       {r.display_label}
                     </span>
-                    <span class="mono" style="font-size:12px;font-weight:600;color:var(--ink);">
-                      {r.count} <span style="color:var(--ink-3);font-weight:400;">· {r.per_hour_peak}/hr</span>
+                    <span class="mono" style="font-size:13px;color:var(--ink);">
+                      {r.count} <span style="color:var(--ink-3);">({r.per_hour_peak}/hr peak)</span>
                     </span>
                   </div>
                   <div class="mini-bar-track" style="width:100%;height:5px;margin-top:4px;">
@@ -250,81 +225,115 @@ const maxRising = Math.max(1, ...risingTop.map((r) => r.count));
     </div>
   </section>
 
-  {/* Today's Swarm Leaderboard Preview */}
-  <section class="card reveal" style="--d:5;margin-top:14px;">
+  {/* 4. The Four Summary Tiles — placed AFTER the story, with plain labels */}
+  <section class="kpi-grid" aria-label="Daily wave summary" style="margin-bottom:16px;">
+    <div class="card card-forest kpi-card reveal" style="--d:1">
+      <div class="kpi-val" data-countup={Math.round((pt.swarm_rate ?? 0) * 100)} data-suffix="%">
+        {fmtPct(pt.swarm_rate)}
+      </div>
+      <div class="kpi-desc">of trending names had 5+ same-name tokens</div>
+    </div>
+
+    <div class="card kpi-card reveal" style="--d:2">
+      <div class="kpi-val">{fmtNum(pt.median_wave_size)}</div>
+      <div class="kpi-desc">typical wave size (median tokens per name)</div>
+    </div>
+
+    <div class="card kpi-card reveal" style="--d:3">
+      <div class="kpi-val" data-countup={Number(((pt.unlisted_share ?? 0) * 100).toFixed(1))} data-dp="1" data-suffix="%">
+        {fmtPct(pt.unlisted_share, 1)}
+      </div>
+      <div class="kpi-desc">of reported wave volume is not listed on CoinGecko</div>
+    </div>
+
+    <div class="card kpi-card reveal" style="--d:4">
+      <div class="kpi-val" data-countup={Math.round((pt.wash_leader_rate ?? 0) * 100)} data-suffix="%">
+        {fmtPct(pt.wash_leader_rate)}
+      </div>
+      <div class="kpi-desc">of waves had a volume leader with ≤50 holders</div>
+    </div>
+  </section>
+
+  {/* 5. Today's Waves Table (waves >= 5 tokens) */}
+  <section class="card reveal" style="--d:4">
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <h2 class="h2">Today's Swarm Leaderboard</h2>
-        <span class="badge badge-neutral mono">{freshWaves.length} fresh waves</span>
+      <div>
+        <h2 class="h2">Today's waves</h2>
+        <p class="caption" style="margin:2px 0 0;">Trending names with at least 5 same-name tokens on Solana.</p>
       </div>
 
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-        <button type="button" class="chip active" data-lb-filter="all">All</button>
-        <button type="button" class="chip" data-lb-filter="unlisted">Unlisted</button>
-        <button type="button" class="chip" data-lb-filter="wash">Wash-Led</button>
-        <button type="button" class="chip" data-lb-filter="exact">Exact Count</button>
+        <button type="button" class="chip active" data-lb-filter="all">All ({wavesToday.length})</button>
+        <button type="button" class="chip" data-lb-filter="unlisted">Not listed</button>
+        <button type="button" class="chip" data-lb-filter="lowholders">Leader ≤50 holders</button>
+        <button type="button" class="chip" data-lb-filter="exact">Full count</button>
         <a href="/leaderboard" class="btn btn-sm" style="margin-left:4px;">
-          Full Archive
-          <Icon name="arrow-up-right" size={12} />
+          Full archive
+          <Icon name="arrow-up-right" size={13} />
         </a>
       </div>
     </div>
 
     <div class="table-wrap">
-      <table class="data-table">
+      <table class="data-table sticky-first">
         <thead>
           <tr>
-            <th>Token Name</th>
-            <th>Same-Name Wave</th>
-            <th>Peak / 1h</th>
-            <th>Trending → Leader</th>
-            <th>Reported 24h Vol</th>
-            <th>CoinGecko Status</th>
-            <th></th>
+            <th>Token name</th>
+            <th>Tokens in wave</th>
+            <th>Peak hour</th>
+            <th>Trending token launched</th>
+            <th>Volume leader launched</th>
+            <th>Reported 24h volume</th>
+            <th>CoinGecko listing</th>
           </tr>
         </thead>
         <tbody data-lb-body>
           {
-            freshWaves.slice(0, 12).map((n) => {
+            wavesToday.slice(0, 12).map((n) => {
               const cur = n.current!;
               const lm = listingMeta(n.listing.state);
               const lbl = safeName(n).label;
               return (
                 <tr
                   data-unlisted={n.listing.state === "no-listed-mint" ? "1" : "0"}
-                  data-wash={n.wash.flagged ? "1" : "0"}
+                  data-lowholders={n.wash.flagged ? "1" : "0"}
                   data-exact={!n.counts.is_floor ? "1" : "0"}
                 >
                   <td>
-                    <a href={`/n/${n.slug}`} style="font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:6px;">
-                      <span>{lbl}</span>
-                      {n.address?.exceeds_control && <span class="badge badge-amber">Look-alike</span>}
+                    <a href={`/n/${n.slug}`} style="font-weight:600;color:var(--ink);">
+                      {lbl}
                     </a>
                   </td>
                   <td>
                     <div style="display:flex;align-items:center;gap:8px;">
-                      <span class="mono" style="font-weight:700;min-width:44px;">
-                        {n.counts.is_floor ? "≥" : ""}
+                      <span class="mono" style="font-weight:600;min-width:54px;">
+                        {n.counts.is_floor ? <abbr title="We may have missed some tokens; this is a minimum.">≥</abbr> : ""}
                         {cur.n}
                       </span>
                       <span class="mini-bar-track">
-                        <span class="mini-bar-fill" style={`width:${Math.max(5, Math.round((cur.n / maxN) * 100))}%;`}></span>
+                        <span class="mini-bar-fill" style={`width:${Math.max(6, Math.round((cur.n / maxN) * 100))}%;`}></span>
                       </span>
                     </div>
                   </td>
                   <td class="mono">{cur.peak_hour}/hr</td>
                   <td class="mono" style="color:var(--ink-2);">
-                    {cur.trending.rank ? `#${cur.trending.rank}` : "Older"} → {cur.leader ? `#${cur.leader.rank}` : "—"}
-                    {n.wash.flagged && <span class="badge badge-amber" style="margin-left:6px;">{n.wash.leader_holders}h</span>}
+                    {cur.trending.rank ? ordinal(cur.trending.rank) : <abbr title="Trending token launched before this wave">—</abbr>}
+                  </td>
+                  <td class="mono" style="color:var(--ink-2);">
+                    {cur.leader ? (
+                      <>
+                        {ordinal(cur.leader.rank)}
+                        {n.wash.flagged && n.wash.leader_holders != null && (
+                          <span class="badge badge-amber" style="margin-left:6px;">
+                            {n.wash.leader_holders} holders
+                          </span>
+                        )}
+                      </>
+                    ) : "—"}
                   </td>
                   <td class="mono">{fmtUsd(cur.volume_reported_24h_usd)}</td>
                   <td>
                     <span class={`badge badge-${lm.tone}`}>{lm.short}</span>
-                  </td>
-                  <td style="text-align:right;">
-                    <a href={`/n/${n.slug}`} class="btn btn-sm" aria-label={`Inspect ${lbl}`}>
-                      <Icon name="arrow-up-right" size={13} />
-                    </a>
                   </td>
                 </tr>
               );
@@ -334,44 +343,32 @@ const maxRising = Math.max(1, ...risingTop.map((r) => r.count));
       </table>
     </div>
 
-    <Attribution
-      methodNote={`Run ${data.latest.run.at.slice(0, 16).replace("T", " ")} UTC · ${data.latest.run.names_done} trending names scanned · Counts are floors unless verified`}
-    />
+    <Attribution methodNote={`Census run ${data.latest.run.at.slice(0, 16).replace("T", " ")} UTC · ${data.latest.run.names_done} trending names checked`} />
   </section>
 </Layout>
 
 <style>
-  .stat-pill {
+  .try-link {
     background: var(--surface-subtle);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 8px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+    border-radius: var(--radius-pill);
+    padding: 3px 10px;
+    font-size: 12.5px;
+    color: var(--forest);
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease;
   }
-  .stat-pill-k {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--ink-3);
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-  .stat-pill-v {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--ink);
-  }
-  @media (max-width: 640px) {
-    .stat-pill-v {
-      font-size: 13.5px;
-    }
+  .try-link:hover {
+    border-color: var(--forest);
+    background: var(--surface);
   }
 </style>
 
 <script>
-  // Spotlight tab switcher
+  import type { LookupRow } from "../layouts/Layout.astro";
+
+  // 1. Spotlight wave switcher
   const tabs = document.querySelectorAll<HTMLButtonElement>("[data-spot-tab]");
   const panels = document.querySelectorAll<HTMLElement>("[data-spot-panel]");
   tabs.forEach((tab) => {
@@ -388,7 +385,7 @@ const maxRising = Math.max(1, ...risingTop.map((r) => r.count));
     });
   });
 
-  // Leaderboard quick filter pills
+  // 2. Today's waves quick filter
   const filters = document.querySelectorAll<HTMLButtonElement>("[data-lb-filter]");
   const rows = document.querySelectorAll<HTMLTableRowElement>("[data-lb-body] tr");
   filters.forEach((btn) => {
@@ -399,10 +396,149 @@ const maxRising = Math.max(1, ...risingTop.map((r) => r.count));
         const show =
           f === "all" ||
           (f === "unlisted" && r.dataset.unlisted === "1") ||
-          (f === "wash" && r.dataset.wash === "1") ||
+          (f === "lowholders" && r.dataset.lowholders === "1") ||
           (f === "exact" && r.dataset.exact === "1");
         r.style.display = show ? "" : "none";
       });
+    });
+  });
+
+  // 3. Front-door "Paste a token name or mint address" one-sentence answer engine
+  const frontInput = document.querySelector<HTMLInputElement>("[data-front-search]");
+  const frontAnswer = document.querySelector<HTMLElement>("[data-front-answer]");
+
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+  const ord = (n: number) => {
+    const s = ["th", "st", "nd", "rd"], v = n % 100;
+    return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`;
+  };
+
+  async function getIndex(): Promise<LookupRow[]> {
+    const win = window as unknown as { __namesakeRows?: LookupRow[]; __namesakeIdx?: Promise<LookupRow[]> };
+    if (win.__namesakeRows) return win.__namesakeRows;
+    if (win.__namesakeIdx) return win.__namesakeIdx;
+    const r = await fetch("/lookup-index.json");
+    const data = r.ok ? ((await r.json()) as LookupRow[]) : [];
+    win.__namesakeRows = data;
+    return data;
+  }
+
+  async function answerQuery(raw: string) {
+    if (!frontAnswer) return;
+    const q = raw.trim();
+    if (!q) {
+      frontAnswer.style.display = "none";
+      return;
+    }
+
+    const win = window as unknown as { __namesakeRows?: LookupRow[] };
+    if (!win.__namesakeRows) {
+      frontAnswer.style.display = "block";
+      frontAnswer.innerHTML = `<span style="color:var(--ink-3);">Loading index…</span>`;
+    }
+
+    const index = await getIndex();
+    if (frontInput && frontInput.value.trim() !== q) return;
+
+    const ql = q.toLowerCase();
+    const isMintLike = /^[1-9a-hj-np-z]{24,50}$/i.test(q);
+
+    // Priority 1: Exact or partial mint match -> one-sentence answer!
+    if (ql.length >= 6) {
+      for (const r of index) {
+        const hit = r.mintRanks.find(([m]) => m.toLowerCase() === ql) ?? (ql.length >= 8 ? r.mintRanks.find(([m]) => m.toLowerCase().includes(ql)) : undefined);
+        if (hit) {
+          const [mint, rank, isListed] = hit;
+          const countHtml = `<span class="count-mark">${r.isFloor ? "≥" : ""}${r.count}</span>`;
+          const launchSentence = rank ? ` It launched <strong>${ord(rank)}</strong>.` : ` It launched before the current wave.`;
+          const listSentence = isListed
+            ? ` <strong>CoinGecko lists this mint.</strong>`
+            : r.listingState === "listed-in-wave"
+              ? ` It is <strong>not</strong> the one CoinGecko lists.`
+              : r.listingState === "listed-older-inactive"
+                ? ` CoinGecko lists only an unrelated older token.`
+                : ` CoinGecko lists none of them.`;
+          const cta = r.kind === "census" && r.slug ? `<a href="/n/${esc(r.slug)}" class="btn btn-primary btn-sm">Open ${esc(r.label)} card →</a>` : "";
+          frontAnswer.style.display = "block";
+          frontAnswer.innerHTML = `
+            <p class="serif" style="margin:0 0 10px;font-size:20px;line-height:1.35;color:var(--ink);">
+              This is <strong>1 of ${countHtml}</strong> tokens named <strong>${esc(r.label)}</strong>.${launchSentence}${listSentence}
+            </p>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink-3);">
+              <span class="mono">${esc(mint.slice(0, 6))}…${esc(mint.slice(-6))} · ${esc(r.date)}</span>
+              <div style="display:flex;gap:8px;">
+                <a href="https://solscan.io/token/${esc(mint)}" target="_blank" rel="noopener" class="btn btn-sm">Solscan ↗</a>
+                ${cta}
+              </div>
+            </div>
+          `;
+          return;
+        }
+      }
+    }
+
+    // Priority 2: Name or ticker search
+    const matches = index
+      .filter((r) => r.name.toLowerCase().includes(ql) || r.symbol.toLowerCase().includes(ql) || r.label.toLowerCase().includes(ql))
+      .sort((a, b) => {
+        const aEx = a.symbol.toLowerCase() === ql || a.name.toLowerCase() === ql ? 1 : 0;
+        const bEx = b.symbol.toLowerCase() === ql || b.name.toLowerCase() === ql ? 1 : 0;
+        if (aEx !== bEx) return bEx - aEx;
+        if (a.kind !== b.kind) return a.kind === "census" ? -1 : b.kind === "census" ? 1 : 0;
+        return b.count - a.count;
+      })
+      .slice(0, 5);
+
+    if (!matches.length) {
+      frontAnswer.style.display = "block";
+      if (isMintLike) {
+        frontAnswer.innerHTML = `
+          <p style="margin:0 0 8px;color:var(--ink);"><strong>Not in the last 7 days of launches.</strong></p>
+          <div style="display:flex;gap:8px;">
+            <a class="btn btn-sm" href="https://www.geckoterminal.com/solana/tokens/${esc(q)}" target="_blank" rel="noopener">Check on GeckoTerminal ↗</a>
+            <a class="btn btn-sm" href="https://solscan.io/token/${esc(q)}" target="_blank" rel="noopener">Check on Solscan ↗</a>
+          </div>`;
+      } else {
+        frontAnswer.innerHTML = `<p style="margin:0;color:var(--ink-2);">No wave found for <strong>${esc(q)}</strong> in the last 7 days.</p>`;
+      }
+      return;
+    }
+
+    const top = matches[0];
+    const leadSentence =
+      top.count <= 1
+        ? `Only <strong>1</strong> token named <strong>${esc(top.label)}</strong> found.`
+        : `There are <span class="count-mark">${top.isFloor ? "≥" : ""}${top.count}</span> tokens named <strong>${esc(top.label)}</strong>.${
+            top.listingState === "listed-in-wave"
+              ? " CoinGecko lists one of them."
+              : top.listingState === "listed-older-inactive"
+                ? " The only CoinGecko-listed one is an older token with little trading."
+                : top.kind === "census"
+                  ? " CoinGecko lists none of them."
+                  : " Detected in the hourly new-pool sweep."
+          }`;
+
+    const others = matches
+      .map((m) => {
+        const href = m.kind === "census" && m.slug ? `/n/${esc(m.slug)}` : `/leaderboard?q=${encodeURIComponent(m.name)}`;
+        return `<a href="${href}" class="chip">${esc(m.label)} <span class="mono">${m.isFloor ? "≥" : ""}${m.count}</span></a>`;
+      })
+      .join("");
+
+    frontAnswer.style.display = "block";
+    frontAnswer.innerHTML = `
+      <p class="serif" style="margin:0 0 10px;font-size:20px;line-height:1.35;color:var(--ink);">${leadSentence}</p>
+      <div class="filter-row">${others}</div>
+    `;
+  }
+
+  frontInput?.addEventListener("input", () => answerQuery(frontInput.value));
+  document.querySelectorAll<HTMLButtonElement>("[data-try-query]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!frontInput) return;
+      frontInput.value = btn.dataset.tryQuery || "";
+      frontInput.focus();
+      answerQuery(frontInput.value);
     });
   });
 </script>

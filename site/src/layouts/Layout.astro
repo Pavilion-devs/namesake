@@ -12,17 +12,24 @@ interface Props {
 
 const {
   title,
-  description = "Namesake counts every Solana token sharing a trending token's exact name, tracks look-alike contract addresses, and anchors daily snapshots on Solana. Data by CoinGecko API.",
+  description = "When a Solana token trends, dozens of tokens with the same name launch around it. Namesake counts them, checks which one CoinGecko lists, and anchors daily proof on Solana.",
   activeNav = "today",
   ogImage = "/og/today.png",
 } = Astro.props;
 
 const data = getSiteData();
-const latestAnchor = data.anchors[0];
 const lastSync = data.latest.run.at ? fmtDateTime(data.latest.run.at) : "Archive";
 const isArchiveMode = data.latest.run.at ? Date.now() - Date.parse(data.latest.run.at) > 48 * 3_600_000 : false;
 const siteUrl = Astro.site?.toString().replace(/\/$/, "") ?? "";
 const absOg = ogImage.startsWith("http") ? ogImage : `${siteUrl}${ogImage}`;
+
+const navItems = [
+  { key: "today", href: "/", label: "Today" },
+  { key: "leaderboard", href: "/leaderboard", label: "Leaderboard" },
+  { key: "index", href: "/weekly", label: "Weekly" },
+  { key: "verify", href: "/verify", label: "Verify" },
+  { key: "method", href: "/method", label: "Method" },
+] as const;
 ---
 
 <!doctype html>
@@ -49,8 +56,8 @@ const absOg = ogImage.startsWith("http") ? ogImage : `${siteUrl}${ogImage}`;
   <body>
     {
       isArchiveMode && (
-        <div style="background:var(--forest);color:#fff;font-size:12px;text-align:center;padding:6px 12px;">
-          Archive mode · Serving verified snapshots through {lastSync}
+        <div style="background:var(--forest);color:#fff;font-size:13px;text-align:center;padding:7px 12px;">
+          Archive mode — serving verified snapshots through {lastSync}
         </div>
       )
     }
@@ -65,65 +72,81 @@ const absOg = ogImage.startsWith("http") ? ogImage : `${siteUrl}${ogImage}`;
         </a>
 
         <nav class="nav-pills" aria-label="Main navigation">
-          <a href="/" class:list={["nav-pill", { active: activeNav === "today" }]}>
-            <Icon name="activity" size={13} />
-            Today
-          </a>
-          <a href="/leaderboard" class:list={["nav-pill", { active: activeNav === "leaderboard" }]}>
-            <Icon name="trophy" size={13} />
-            Leaderboard
-          </a>
-          <a href="/weekly" class:list={["nav-pill", { active: activeNav === "index" }]}>
-            <Icon name="chart" size={13} />
-            Weekly Index
-          </a>
-          <a href="/verify" class:list={["nav-pill", { active: activeNav === "verify" }]}>
-            <Icon name="shield-check" size={13} />
-            Verify
-          </a>
-          <a href="/method" class:list={["nav-pill", { active: activeNav === "method" }]}>
-            <Icon name="book" size={13} />
-            Method
-          </a>
+          {
+            navItems.map((n) => (
+              <a href={n.href} class:list={["nav-pill", { active: activeNav === n.key }]}>
+                {n.label}
+              </a>
+            ))
+          }
         </nav>
 
         <div class="topbar-right">
           <div class="lookup-wrap" data-lookup-root>
             <div class="lookup-input-box">
-              <Icon name="search" size={14} class="muted" />
+              <Icon name="search" size={15} class="muted" />
               <input
                 type="search"
                 class="lookup-input"
-                placeholder="Check ticker or Solana mint…"
-                aria-label="Check any Solana ticker or mint"
+                placeholder="Search name or mint…"
+                aria-label="Search token name or Solana mint address"
                 autocomplete="off"
                 data-lookup-input
               />
-              <span class="lookup-kbd">/</span>
+              <span class="lookup-kbd" aria-hidden="true">/</span>
             </div>
             <div class="lookup-results" data-lookup-results></div>
           </div>
 
-          <a href="/verify" class="anchor-pill" title={latestAnchor ? `Latest Solana anchor: ${latestAnchor.date}` : "Solana verification"}>
-            <span class="live-dot"></span>
-            <span>Solana ✓</span>
+          <a href="/verify" class="anchor-pill">
+            <Icon name="shield-check" size={14} />
+            <span>Verify on Solana</span>
           </a>
+
+          <button type="button" class="menu-btn" aria-label="Open menu" aria-expanded="false" data-menu-toggle>
+            <Icon name="menu" size={18} />
+          </button>
         </div>
       </div>
+
+      {/* Mobile collapsible navigation drawer */}
+      <nav class="mobile-drawer" aria-label="Mobile navigation" data-mobile-drawer>
+        {
+          navItems.map((n) => (
+            <a href={n.href} class:list={["nav-pill", { active: activeNav === n.key }]}>
+              {n.label}
+            </a>
+          ))
+        }
+      </nav>
     </header>
 
-    <main class="wrap" style="padding-top:20px;padding-bottom:12px;">
+    {/* Phone-only compact sticky search bar */}
+    <div class="mobile-search-sticky" style="display:none;">
+      <div class="lookup-wrap" data-lookup-root>
+        <div class="lookup-input-box">
+          <Icon name="search" size={15} class="muted" />
+          <input
+            type="search"
+            class="lookup-input"
+            placeholder="Paste token name or mint address…"
+            aria-label="Search token name or mint address"
+            autocomplete="off"
+            data-lookup-input
+          />
+        </div>
+        <div class="lookup-results" data-lookup-results></div>
+      </div>
+    </div>
+
+    <main class="wrap" style="padding-top:22px;padding-bottom:16px;">
       <slot />
     </main>
 
     <footer class="site-footer">
       <div class="wrap" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
-          <span class="mono" style="color:var(--ink-2);font-weight:600;">Namesake</span>
-          <span>·</span>
-          <span>Last census: <span class="mono">{lastSync}</span></span>
-          <span>·</span>
-          <span>{data.sweepTotalMints.toLocaleString("en-US")} recent Solana launches indexed</span>
+        <div>
+          <strong style="color:var(--ink);">Namesake</strong> — Last census {lastSync} ({data.sweepTotalMints.toLocaleString("en-US")} recent Solana launches indexed)
         </div>
         <div class="attr-links">
           <a href="https://www.coingecko.com/en/api?utm_source=namesake&utm_medium=referral" target="_blank" rel="noopener noreferrer">
@@ -140,41 +163,8 @@ const absOg = ogImage.startsWith("http") ? ogImage : `${siteUrl}${ogImage}`;
     </footer>
 
     <script>
-      // 1. Smooth KPI count-up animations
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      document.querySelectorAll<HTMLElement>("[data-countup]").forEach((el) => {
-        const target = parseFloat(el.dataset.countup || "");
-        if (!Number.isFinite(target) || reduced) return;
-        const prefix = el.dataset.prefix || "";
-        const suffix = el.dataset.suffix || "";
-        const dp = parseInt(el.dataset.dp || "0", 10);
-        const dur = 640;
-        const start = performance.now();
-        const step = (t: number) => {
-          const p = Math.min(1, (t - start) / dur);
-          const eased = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
-          const v = target * eased;
-          el.textContent = `${prefix}${dp > 0 ? v.toFixed(dp) : Math.round(v).toLocaleString("en-US")}${suffix}`;
-          if (p < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      });
-
-      // 2. Copy-to-clipboard buttons
-      document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const text = btn.dataset.copy || "";
-          try {
-            await navigator.clipboard.writeText(text);
-            const prev = btn.innerHTML;
-            btn.textContent = "Copied ✓";
-            setTimeout(() => (btn.innerHTML = prev), 1400);
-          } catch {}
-        });
-      });
-
-      // 3. Global Instant Ticker / Mint Lookup
-      interface LookupRow {
+      // Shared global lookup index (prefetched when idle so search never flashes a false empty state)
+      export interface LookupRow {
         kind: "census" | "rising" | "sweep";
         slug: string | null;
         name: string;
@@ -184,118 +174,190 @@ const absOg = ogImage.startsWith("http") ? ogImage : `${siteUrl}${ogImage}`;
         isFloor: boolean;
         peakHour: number | null;
         listingState: string | null;
-        washFlagged: boolean;
+        listedMint: string | null;
+        listedLaunchedAt: string | null;
+        trendingMint: string | null;
+        trendingRank: number | null;
+        leaderRank: number | null;
+        leaderHolders: number | null;
+        lowHolderLeader: boolean;
         hasLookalike: boolean;
-        mints: string[];
+        mintRanks: [string, number | null, 0 | 1][];
         date: string;
       }
 
-      const root = document.querySelector<HTMLElement>("[data-lookup-root]");
-      const input = root?.querySelector<HTMLInputElement>("[data-lookup-input]");
-      const box = root?.querySelector<HTMLElement>("[data-lookup-results]");
-      let indexCache: LookupRow[] | null = null;
-      let loading = false;
+      const w = window as unknown as { __namesakeIdx?: Promise<LookupRow[]> | null; __namesakeRows?: LookupRow[] | null };
 
-      async function ensureIndex(): Promise<LookupRow[]> {
-        if (indexCache) return indexCache;
-        if (loading) return [];
-        loading = true;
-        try {
-          const r = await fetch("/lookup-index.json");
-          indexCache = await r.json();
-        } catch {
-          indexCache = [];
-        } finally {
-          loading = false;
-        }
-        return indexCache || [];
-      }
-
-      function esc(s: string) {
-        return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
-      }
-
-      async function renderLookup(qRaw: string) {
-        if (!box) return;
-        const q = qRaw.trim().toLowerCase();
-        if (!q) {
-          box.classList.remove("open");
-          return;
-        }
-        const rows = await ensureIndex();
-        const isMintLike = /^[1-9a-hj-np-z]{20,50}$/i.test(qRaw.trim());
-        const matches = rows
-          .filter((r) => {
-            if (r.name.toLowerCase().includes(q) || r.symbol.toLowerCase().includes(q) || r.label.toLowerCase().includes(q)) return true;
-            if (q.length >= 4 && r.mints.some((m) => m.toLowerCase().includes(q))) return true;
-            return false;
-          })
-          .sort((a, b) => {
-            const aExact = a.symbol.toLowerCase() === q || a.name.toLowerCase() === q ? 1 : 0;
-            const bExact = b.symbol.toLowerCase() === q || b.name.toLowerCase() === q ? 1 : 0;
-            if (aExact !== bExact) return bExact - aExact;
-            if (a.kind !== b.kind) return a.kind === "census" ? -1 : b.kind === "census" ? 1 : 0;
-            return b.count - a.count;
-          })
-          .slice(0, 7);
-
-        if (!matches.length) {
-          const safeQ = esc(qRaw.trim());
-          const extra = isMintLike
-            ? `<div style="margin-top:8px;display:flex;gap:8px;justify-content:center;">
-                 <a class="btn btn-sm" href="https://www.geckoterminal.com/solana/tokens/${safeQ}" target="_blank" rel="noopener">GeckoTerminal ↗</a>
-                 <a class="btn btn-sm" href="https://solscan.io/token/${safeQ}" target="_blank" rel="noopener">Solscan ↗</a>
-               </div>`
-            : "";
-          box.innerHTML = `<div class="lookup-head"><span>Archive + 7d Sweep</span><span>0 matches</span></div>
-            <div class="lookup-empty">No exact match for <span class="mono">${safeQ}</span> in the current census or rolling sweep.${extra}</div>`;
-          box.classList.add("open");
-          return;
-        }
-
-        box.innerHTML =
-          `<div class="lookup-head"><span>Matches (${matches.length})</span><span>Census &amp; Sweep</span></div>` +
-          matches
-            .map((r) => {
-              const href = r.kind === "census" && r.slug ? `/n/${r.slug}` : `/leaderboard?q=${encodeURIComponent(r.name)}`;
-              const kindBadge =
-                r.kind === "census"
-                  ? r.hasLookalike
-                    ? `<span class="badge badge-amber">Look-alike</span>`
-                    : r.listingState === "listed-in-wave"
-                      ? `<span class="badge badge-lime">Listed</span>`
-                      : r.washFlagged
-                        ? `<span class="badge badge-amber">Wash leader</span>`
-                        : `<span class="badge badge-neutral">Census</span>`
-                  : r.kind === "rising"
-                    ? `<span class="badge badge-lime">Rising now</span>`
-                    : `<span class="badge badge-neutral">7d Sweep</span>`;
-              return `<a class="lookup-item" href="${href}">
-                <div style="min-width:0;">
-                  <div style="font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.label)}</div>
-                  <div class="mono" style="font-size:11px;color:var(--ink-3);">${r.isFloor ? "≥" : ""}${r.count} tokens${r.peakHour ? ` · ${r.peakHour}/hr peak` : ""} · ${r.date}</div>
-                </div>
-                ${kindBadge}
-              </a>`;
+      function loadLookupIndex(): Promise<LookupRow[]> {
+        if (w.__namesakeRows) return Promise.resolve(w.__namesakeRows);
+        if (!w.__namesakeIdx) {
+          w.__namesakeIdx = fetch("/lookup-index.json")
+            .then((r) => (r.ok ? r.json() : []))
+            .then((rows: LookupRow[]) => {
+              w.__namesakeRows = rows;
+              return rows;
             })
-            .join("");
-        box.classList.add("open");
+            .catch(() => {
+              w.__namesakeRows = [];
+              return [];
+            });
+        }
+        return w.__namesakeIdx;
       }
 
-      input?.addEventListener("focus", () => {
-        ensureIndex();
-        if (input.value.trim()) renderLookup(input.value);
+      // Start loading when idle so index is ready before the visitor types
+      if ("requestIdleCallback" in window) {
+        (window as any).requestIdleCallback(() => loadLookupIndex(), { timeout: 1200 });
+      } else {
+        setTimeout(() => loadLookupIndex(), 200);
+      }
+
+      const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+      const ord = (n: number) => {
+        const s = ["th", "st", "nd", "rd"], v = n % 100;
+        return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`;
+      };
+
+      // Mobile drawer toggle
+      const menuBtn = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+      const drawer = document.querySelector<HTMLElement>("[data-mobile-drawer]");
+      menuBtn?.addEventListener("click", () => {
+        const open = drawer?.classList.toggle("open");
+        menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
       });
-      input?.addEventListener("input", () => renderLookup(input.value));
-      document.addEventListener("click", (e) => {
-        if (root && !root.contains(e.target as Node)) box?.classList.remove("open");
+
+      // Smooth count-up animations
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.querySelectorAll<HTMLElement>("[data-countup]").forEach((el) => {
+        const target = parseFloat(el.dataset.countup || "");
+        if (!Number.isFinite(target) || reduced) return;
+        const prefix = el.dataset.prefix || "";
+        const suffix = el.dataset.suffix || "";
+        const dp = parseInt(el.dataset.dp || "0", 10);
+        const start = performance.now();
+        const step = (t: number) => {
+          const p = Math.min(1, (t - start) / 580);
+          const eased = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
+          const v = target * eased;
+          el.textContent = `${prefix}${dp > 0 ? v.toFixed(dp) : Math.round(v).toLocaleString("en-US")}${suffix}`;
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
       });
+
+      // Copy buttons
+      document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(btn.dataset.copy || "");
+            const prev = btn.innerHTML;
+            btn.textContent = "Copied";
+            setTimeout(() => (btn.innerHTML = prev), 1400);
+          } catch {}
+        });
+      });
+
+      // Header & mobile sticky dropdown search (with honest Loading… state)
+      document.querySelectorAll<HTMLElement>("[data-lookup-root]").forEach((root) => {
+        const input = root.querySelector<HTMLInputElement>("[data-lookup-input]");
+        const box = root.querySelector<HTMLElement>("[data-lookup-results]");
+        if (!input || !box) return;
+
+        async function render(qRaw: string) {
+          const q = qRaw.trim();
+          if (!q) {
+            box!.classList.remove("open");
+            return;
+          }
+          if (!w.__namesakeRows) {
+            box!.innerHTML = `<div class="lookup-empty">Loading…</div>`;
+            box!.classList.add("open");
+          }
+          const rows = await loadLookupIndex();
+          if (input!.value.trim() !== q) return;
+
+          const ql = q.toLowerCase();
+          const isMintLike = /^[1-9a-hj-np-z]{24,50}$/i.test(q);
+          const matches = rows
+            .filter((r) => {
+              if (r.name.toLowerCase().includes(ql) || r.symbol.toLowerCase().includes(ql) || r.label.toLowerCase().includes(ql)) return true;
+              if (ql.length >= 4 && r.mintRanks.some(([m]) => m.toLowerCase().includes(ql))) return true;
+              return false;
+            })
+            .sort((a, b) => {
+              const aEx = a.symbol.toLowerCase() === ql || a.name.toLowerCase() === ql ? 1 : 0;
+              const bEx = b.symbol.toLowerCase() === ql || b.name.toLowerCase() === ql ? 1 : 0;
+              if (aEx !== bEx) return bEx - aEx;
+              if (a.kind !== b.kind) return a.kind === "census" ? -1 : b.kind === "census" ? 1 : 0;
+              return b.count - a.count;
+            })
+            .slice(0, 7);
+
+          if (!matches.length) {
+            const safeQ = esc(q);
+            const msg = isMintLike
+              ? `Not in the last 7 days of launches.`
+              : `No wave found for <strong>${safeQ}</strong>.`;
+            const links = isMintLike
+              ? `<div style="margin-top:10px;display:flex;gap:8px;justify-content:center;">
+                  <a class="btn btn-sm" href="https://www.geckoterminal.com/solana/tokens/${safeQ}" target="_blank" rel="noopener">GeckoTerminal ↗</a>
+                  <a class="btn btn-sm" href="https://solscan.io/token/${safeQ}" target="_blank" rel="noopener">Solscan ↗</a>
+                </div>`
+              : "";
+            box!.innerHTML = `<div class="lookup-empty">${msg}${links}</div>`;
+            box!.classList.add("open");
+            return;
+          }
+
+          box!.innerHTML =
+            `<div class="lookup-head"><span>${matches.length} ${matches.length === 1 ? "result" : "results"}</span><span>Census &amp; 7-day sweep</span></div>` +
+            matches
+              .map((r) => {
+                const hitMint = ql.length >= 6 ? r.mintRanks.find(([m]) => m.toLowerCase().includes(ql)) : null;
+                const href = r.kind === "census" && r.slug ? `/n/${r.slug}` : `/leaderboard?q=${encodeURIComponent(r.name)}`;
+                const sub = hitMint
+                  ? `1 of ${r.isFloor ? "at least " : ""}${r.count}${hitMint[1] ? ` · launched ${ord(hitMint[1])}` : ""} · ${hitMint[2] ? "CoinGecko lists this mint" : "not the CoinGecko-listed mint"}`
+                  : `${r.isFloor ? "At least " : ""}${r.count} tokens${r.peakHour ? ` · ${r.peakHour}/hr peak` : ""}`;
+                const badge =
+                  r.listingState === "listed-in-wave"
+                    ? `<span class="badge badge-lime">Listed</span>`
+                    : r.hasLookalike
+                      ? `<span class="badge badge-amber">Look-alikes</span>`
+                      : r.kind === "rising"
+                        ? `<span class="badge badge-neutral">Forming now</span>`
+                        : `<span class="badge badge-neutral">Census</span>`;
+                return `<a class="lookup-item" href="${href}">
+                  <div style="min-width:0;">
+                    <div style="font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.label)}</div>
+                    <div style="font-size:12.5px;color:var(--ink-3);">${sub}</div>
+                  </div>
+                  ${badge}
+                </a>`;
+              })
+              .join("");
+          box!.classList.add("open");
+        }
+
+        input.addEventListener("focus", () => {
+          loadLookupIndex();
+          if (input.value.trim()) render(input.value);
+        });
+        input.addEventListener("input", () => render(input.value));
+        document.addEventListener("click", (e) => {
+          if (!root.contains(e.target as Node)) box.classList.remove("open");
+        });
+      });
+
       document.addEventListener("keydown", (e) => {
         if (e.key === "/" && document.activeElement?.tagName !== "INPUT" && document.activeElement?.tagName !== "TEXTAREA") {
           e.preventDefault();
-          input?.focus();
+          const front = document.querySelector<HTMLInputElement>("[data-front-search]");
+          const hdr = document.querySelector<HTMLInputElement>("[data-lookup-input]");
+          (front || hdr)?.focus();
         }
-        if (e.key === "Escape") box?.classList.remove("open");
+        if (e.key === "Escape") {
+          document.querySelectorAll(".lookup-results").forEach((b) => b.classList.remove("open"));
+        }
       });
     </script>
   </body>

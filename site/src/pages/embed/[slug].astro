@@ -1,9 +1,10 @@
 ---
 import "../../styles/global.css";
 import Icon from "../../components/Icon.astro";
+import Headline from "../../components/Headline.astro";
 import BurstChart from "../../components/BurstChart.astro";
 import Attribution from "../../components/Attribution.astro";
-import { fmtDateShort, getSiteData, listingMeta, type WaveRecord } from "../../lib/data";
+import { fmtDateShort, getSiteData, listingMeta, methodCaption, type WaveRecord } from "../../lib/data";
 
 export function getStaticPaths() {
   const data = getSiteData();
@@ -33,24 +34,24 @@ const lm = listingMeta(c.listing.state);
     <title>{wave.displayLabel} — Namesake Embed</title>
   </head>
   <body style="background:transparent;padding:8px;">
-    <div class="card" style="padding:14px 16px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-        <a href={`/n/${wave.slug}`} target="_blank" rel="noopener" class="brand" style="font-size:13.5px;">
-          <span class="brand-mark" style="width:22px;height:22px;border-radius:6px;"><Icon name="logo" size={13} /></span>
+    <div class="card" style="padding:16px 18px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <a href={`/n/${wave.slug}`} target="_blank" rel="noopener" class="brand" style="font-size:16px;">
+          <span class="brand-mark" style="width:24px;height:24px;border-radius:6px;"><Icon name="logo" size={14} /></span>
           <span>Namesake</span>
         </a>
         <div style="display:flex;align-items:center;gap:6px;">
           <span class={`badge badge-${lm.tone}`}>{lm.short}</span>
-          <span class="mono" style="font-size:11px;color:var(--ink-3);">{fmtDateShort(wave.date)}</span>
+          <span class="mono caption" style="font-size:12px;">{fmtDateShort(wave.date)}</span>
         </div>
       </div>
 
-      <a href={`/n/${wave.slug}`} target="_blank" rel="noopener" style="display:block;font-size:15px;font-weight:700;letter-spacing:-0.02em;line-height:1.25;margin-bottom:8px;">
-        {c.headline}
+      <a href={`/n/${wave.slug}`} target="_blank" rel="noopener" style="display:block;margin-bottom:10px;">
+        <Headline text={c.headline} tag="h2" />
       </a>
 
-      {cur && <BurstChart census={c} compact={true} id={`emb-${wave.slug}`} />}
-      <Attribution compact={true} methodNote={`${c.enumeration.pages} pages · ${c.counts.is_floor ? "Floor" : "Exact"}`} />
+      {cur && cur.n > 1 && <BurstChart census={c} compact={true} id={`emb-${wave.slug}`} />}
+      <Attribution compact={true} methodNote={methodCaption(c)} />
     </div>
   </body>
 </html>

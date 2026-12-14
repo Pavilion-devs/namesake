@@ -2,195 +2,246 @@
 import Layout from "../layouts/Layout.astro";
 import Icon from "../components/Icon.astro";
 import Attribution from "../components/Attribution.astro";
-import { fmtDateShort, fmtPct, getSiteData } from "../lib/data";
+import { fmtDateShort, fmtNum, fmtPct, getSiteData } from "../lib/data";
 
 const data = getSiteData();
 const series = data.dailySeries;
+const latest = series[series.length - 1];
+const prev = series.length >= 2 ? series[series.length - 2] : null;
 
-interface ChartDef {
-  key: keyof (typeof series)[number];
-  title: string;
-  unit: "pct" | "num";
-  tone: "forest" | "lime" | "amber";
+interface MetricRow {
+  label: string;
+  key: keyof typeof latest;
+  unit: "pct" | "pct1" | "num";
   note: string;
 }
 
-const charts: ChartDef[] = [
-  { key: "swarm_rate", title: "Swarm Rate", unit: "pct", tone: "forest", note: "Fresh trending names with ≥5 copies" },
-  { key: "median_wave_size", title: "Median Wave Size", unit: "num", tone: "forest", note: "Typical copies per trending name" },
-  { key: "first_not_winner_no_wash_rate", title: "First ≠ Winner (Clean)", unit: "pct", tone: "lime", note: "Non-wash leaders launched >1st" },
-  { key: "wash_leader_rate", title: "Wash-Flagged Leaders", unit: "pct", tone: "amber", note: "Waves led by ≤50-holder mint" },
-  { key: "unlisted_share", title: "Unlisted Volume Share", unit: "pct", tone: "forest", note: "Wave volume outside CoinGecko" },
-  { key: "no_listed_rate", title: "No Listed Mint", unit: "pct", tone: "amber", note: "Waves with zero CG-listed tokens" },
+const metrics: MetricRow[] = [
+  { label: "Trending names with 5+ same-name tokens", key: "swarm_rate", unit: "pct", note: "Share of fresh trending names" },
+  { label: "Typical wave size (median)", key: "median_wave_size", unit: "num", note: "Tokens per fresh trending name" },
+  { label: "First launch didn't lead volume", key: "first_not_winner_no_wash_rate", unit: "pct", note: "Excluding leaders with ≤50 holders" },
+  { label: "Leader has ≤50 holders", key: "wash_leader_rate", unit: "pct", note: "Waves led by a ≤50-holder token (≥$1M vol)" },
+  { label: "Reported wave volume unlisted", key: "unlisted_share", unit: "pct1", note: "Share sitting outside CoinGecko listings" },
+  { label: "Waves with no CoinGecko listing", key: "no_listed_rate", unit: "pct", note: "No listed token in the current wave" },
 ];
 
-function strokeFor(tone: ChartDef["tone"]) {
-  return tone === "amber" ? "#c26b08" : tone === "lime" ? "#6ea925" : "#11382b";
-}
-function fillFor(tone: ChartDef["tone"]) {
-  return tone === "amber" ? "rgba(224,134,25,0.12)" : tone === "lime" ? "rgba(141,198,63,0.16)" : "rgba(17,56,43,0.09)";
+function fmtVal(v: unknown, unit: MetricRow["unit"]): string {
+  if (typeof v !== "number") return "—";
+  if (unit === "pct1") return fmtPct(v, 1);
+  if (unit === "pct") return fmtPct(v, 0);
+  return fmtNum(v);
 }
 
-function buildSpark(key: ChartDef["key"], unit: ChartDef["unit"]) {
-  const pts = series
-    .map((d, i) => ({ xIdx: i, date: d.date, val: d[key] as number | null, live: Boolean(d.isLiveToday) }))
-    .filter((p): p is { xIdx: number; date: string; val: number; live: boolean } => typeof p.val === "number");
-  const W = 320, H = 92, PL = 14, PR = 14, PT = 14, PB = 20;
-  const maxVal = unit === "pct" ? 1 : Math.max(10, ...pts.map((p) => p.val) ) * 1.18;
-  const coords = pts.map((p, idx) => {
-    const x = pts.length === 1 ? W / 2 : PL + (idx / (pts.length - 1)) * (W - PL - PR);
-    const y = PT + (1 - p.val / maxVal) * (H - PT - PB);
-    return { ...p, x, y };
-  });
-  const line = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
-  const area = coords.length >= 2 ? `${coords[0].x},${H - PB} ${line} ${coords[coords.length - 1].x},${H - PB}` : "";
-  const latest = coords[coords.length - 1] ?? null;
-  return { W, H, PB, coords, line, area, latest };
+function deltaStr(curr: unknown, old: unknown, unit: MetricRow["unit"]): { text: string; dir: "up" | "down" | "flat" } {
+  if (typeof curr !== "number" || typeof old !== "number") return { text: "—", dir: "flat" };
+  const d = curr - old;
+  if (Math.abs(d) < 0.001) return { text: "—", dir: "flat" };
+  const dir = d > 0 ? "up" : "down";
+  const arrow = d > 0 ? "▲" : "▼";
+  if (unit === "num") return { text: `${arrow} ${Math.abs(d).toFixed(Number.isInteger(d) ? 0 : 1)}`, dir };
+  const pts = Math.abs(d * 100);
+  return { text: `${arrow} ${pts.toFixed(unit === "pct1" ? 1 : 0)} pt`, dir };
 }
+
+// Shared 0–100% comparison SVG across percentage series
+const W = 720, H = 220, PL = 46, PR = 24, PT = 16, PB = 30;
+const plotW = W - PL - PR;
+const plotH = H - PT - PB;
+const xFor = (i: number) => (series.length <= 1 ? PL + plotW / 2 : PL + (i / (series.length - 1)) * plotW);
+const yFor = (v: number) => PT + (1 - Math.max(0, Math.min(1, v))) * plotH;
+
+const sharedLines: { label: string; key: keyof typeof latest; color: string; dash?: string }[] = [
+  { label: "Reported volume unlisted", key: "unlisted_share", color: "#11382b" },
+  { label: "5+ same-name tokens", key: "swarm_rate", color: "#6ea925" },
+  { label: "No CoinGecko listing in wave", key: "no_listed_rate", color: "#3d7560", dash: "5 4" },
+  { label: "Leader has ≤50 holders", key: "wash_leader_rate", color: "#b86207" },
+];
 ---
 
-<Layout title="Weekly Index & Daily Threads — Namesake" activeNav="index">
-  <section class="card reveal" style="--d:0;margin-bottom:14px;">
-    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+<Layout title="Weekly Index — Namesake" activeNav="index">
+  <section class="card reveal" style="--d:0;margin-bottom:16px;">
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px;">
       <div>
-        <div class="eyebrow"><Icon name="chart" size={12} /> Longitudinal Tracker</div>
-        <h1 class="h1" style="margin-top:4px;">The Namesake Index</h1>
+        <h1 class="h1">The Namesake Index</h1>
+        <p class="caption" style="margin:6px 0 0;">
+          Daily tracking started on {data.index.started} ({series.length} days observed). Historical trending lists are never backfilled.
+        </p>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        <span class="badge badge-lime mono">Started {data.index.started}</span>
-        <span class="badge badge-neutral mono">{series.length} days observed · never backfilled</span>
-      </div>
+      <span class="caption mono">Updated {latest?.date}{latest?.isLiveToday ? " (in progress)" : ""}</span>
     </div>
   </section>
 
-  {/* 6 Mini Time-Series Bento Grid */}
-  <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:16px;">
-    {
-      charts.map((ch, idx) => {
-        const sp = buildSpark(ch.key, ch.unit);
-        const stroke = strokeFor(ch.tone);
-        const areaFill = fillFor(ch.tone);
-        const displayVal = sp.latest ? (ch.unit === "pct" ? fmtPct(sp.latest.val, ch.key === "unlisted_share" ? 1 : 0) : Math.round(sp.latest.val)) : "—";
-        return (
-          <div class="card reveal" style={`--d:${idx}`}>
-            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px;">
-              <div>
-                <h3 class="h3">{ch.title}</h3>
-                <div style="font-size:11.5px;color:var(--ink-3);">{ch.note}</div>
-              </div>
-              <div class="mono" style={`font-size:24px;font-weight:700;letter-spacing:-0.03em;color:${stroke};`}>
-                {displayVal}
-              </div>
-            </div>
+  {/* Day-by-Day Comparison Table with Up/Down Arrows */}
+  <section class="card reveal" style="--d:1;margin-bottom:16px;">
+    <h2 class="h2" style="margin-bottom:4px;">Day-by-day summary</h2>
+    <p class="caption" style="margin:0 0 12px;">Until a full week accumulates, each metric is shown directly with its change from the previous day.</p>
 
-            <svg viewBox={`0 0 ${sp.W} ${sp.H}`} style="width:100%;height:auto;display:block;overflow:visible;">
-              <line x1="12" y1={sp.H - sp.PB} x2={sp.W - 12} y2={sp.H - sp.PB} stroke="#e6ebe3" stroke-width="1" />
-              {sp.area && <polygon points={sp.area} fill={areaFill} />}
-              {sp.coords.length >= 2 && (
-                <polyline fill="none" stroke={stroke} stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points={sp.line} />
-              )}
-              {sp.coords.map((pt) => (
-                <g>
-                  <circle cx={pt.x} cy={pt.y} r="4.2" fill={pt.live ? "#ffffff" : stroke} stroke={stroke} stroke-width="2" />
-                  <text x={pt.x} y={sp.H - 4} text-anchor="middle" fill="#7c8a82" font-size="9.5" font-family="JetBrains Mono, monospace">
-                    {fmtDateShort(pt.date)}{pt.live ? "*" : ""}
-                  </text>
-                </g>
-              ))}
-            </svg>
-          </div>
-        );
-      })
-    }
-  </section>
-
-  {/* Daily Rollup Table */}
-  <section class="card reveal" style="--d:4;margin-bottom:16px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-      <h2 class="h2">Daily Index Table</h2>
-      <span style="font-size:11.5px;color:var(--ink-3);">* Live in-progress day (anchored at 00:45 UTC)</span>
-    </div>
     <div class="table-wrap">
-      <table class="data-table">
+      <table class="data-table sticky-first">
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Fresh Tracked</th>
-            <th>Swarm Rate</th>
-            <th>Median Wave</th>
-            <th>Trending ≠ 1st</th>
-            <th>Leader ≠ 1st (Clean)</th>
-            <th>Wash Leaders</th>
-            <th>Unlisted Vol</th>
-            <th>Top Wave</th>
+            <th>Metric</th>
+            {series.map((d) => (
+              <th class="mono">
+                {fmtDateShort(d.date)}{d.isLiveToday ? " (live)" : ""}
+              </th>
+            ))}
+            <th>Change vs prev day</th>
           </tr>
         </thead>
         <tbody>
           {
-            [...series].reverse().map((d) => (
-              <tr>
-                <td class="mono" style="font-weight:600;">
-                  {d.date} {d.isLiveToday && <span class="badge badge-lime" style="margin-left:4px;">Live</span>}
-                </td>
-                <td class="mono">{d.names_tracked}</td>
-                <td class="mono" style="font-weight:600;">{fmtPct(d.swarm_rate)}</td>
-                <td class="mono">{d.median_wave_size ?? "—"}</td>
-                <td class="mono">{fmtPct(d.trending_not_first_rate)}</td>
-                <td class="mono">{fmtPct(d.first_not_winner_no_wash_rate ?? d.first_not_winner_rate)}</td>
-                <td class="mono">{d.wash_leader_rate != null ? <span class="badge badge-amber">{fmtPct(d.wash_leader_rate)}</span> : "—"}</td>
-                <td class="mono">{fmtPct(d.unlisted_share, 1)}</td>
+            metrics.map((m) => {
+              const cVal = latest?.[m.key];
+              const pVal = prev?.[m.key];
+              const delta = deltaStr(cVal, pVal, m.unit);
+              return (
+                <tr>
+                  <td>
+                    <div style="font-weight:600;color:var(--ink);">{m.label}</div>
+                    <div class="caption" style="font-size:12px;">{m.note}</div>
+                  </td>
+                  {series.map((d) => (
+                    <td class="mono" style="font-weight:600;font-size:15px;">
+                      {fmtVal(d[m.key], m.unit)}
+                    </td>
+                  ))}
+                  <td class="mono" style={`font-weight:600;color:${delta.dir === "flat" ? "var(--ink-3)" : "var(--ink)"};`}>
+                    {delta.text}
+                  </td>
+                </tr>
+              );
+            })
+          }
+          <tr>
+            <td>
+              <div style="font-weight:600;color:var(--ink);">Fresh trending names checked</div>
+              <div class="caption" style="font-size:12px;">Excluding established CoinGecko coins (&gt;30d old)</div>
+            </td>
+            {series.map((d) => <td class="mono">{d.names_tracked}</td>)}
+            <td class="mono" style="color:var(--ink-3);">—</td>
+          </tr>
+          <tr>
+            <td>
+              <div style="font-weight:600;color:var(--ink);">Largest wave</div>
+              <div class="caption" style="font-size:12px;">Top fresh name by same-name count</div>
+            </td>
+            {
+              series.map((d) => (
                 <td>
                   {d.biggest[0] ? (
                     <a href={`/n/${d.biggest[0].slug}`} style="font-weight:600;color:var(--forest);">
-                      {d.biggest[0].label} ({d.biggest[0].is_floor ? "≥" : ""}{d.biggest[0].n})
+                      {d.biggest[0].label}{" "}
+                      <span class="mono">({d.biggest[0].is_floor ? "≥" : ""}{d.biggest[0].n})</span>
                     </a>
                   ) : "—"}
                 </td>
-              </tr>
-            ))
-          }
+              ))
+            }
+            <td class="mono" style="color:var(--ink-3);">—</td>
+          </tr>
         </tbody>
       </table>
     </div>
-    <Attribution methodNote="Index begins on collection day 2026-12-12 · Historical trending lists are never backfilled" />
   </section>
 
-  {/* Auto-Generated Daily Threads (Media Layer) */}
-  <section id="daily-thread" class="card reveal" style="--d:5">
-    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
-      <div>
-        <div class="eyebrow"><Icon name="sparkles" size={12} /> Media Output · Zero-LLM Templates</div>
-        <h2 class="h2" style="margin-top:4px;">Auto-Generated Daily X Threads</h2>
-      </div>
-      <span class="badge badge-neutral">Language-policy linted ✓</span>
+  {/* Shared 0–100% Scale Comparison Chart */}
+  <section class="card reveal" style="--d:2;margin-bottom:16px;">
+    <h2 class="h2" style="margin-bottom:4px;">Percentage series on one 0–100% scale</h2>
+    <p class="caption" style="margin:0 0 12px;">All four percentage metrics share the same vertical axis so their levels can be compared directly.</p>
+
+    <svg viewBox={`0 0 ${W} ${H}`} style="width:100%;height:auto;display:block;overflow:visible;" role="img" aria-label="Shared 0 to 100 percent weekly trend chart">
+      {[0, 0.25, 0.5, 0.75, 1].map((v) => (
+        <g>
+          <line x1={PL} y1={yFor(v)} x2={W - PR} y2={yFor(v)} stroke={v === 0 ? "#c8d1c2" : "#ecefe9"} stroke-width="1" />
+          <text x={PL - 8} y={yFor(v) + 4} text-anchor="end" fill="#5b6961" font-size="11" font-family="IBM Plex Mono, monospace">
+            {Math.round(v * 100)}%
+          </text>
+        </g>
+      ))}
+
+      {
+        sharedLines.map((ln) => {
+          const pts = series
+            .map((d, i) => ({ x: xFor(i), v: d[ln.key] as number | null, live: Boolean(d.isLiveToday) }))
+            .filter((p): p is { x: number; v: number; live: boolean } => typeof p.v === "number");
+          if (!pts.length) return null;
+          const poly = pts.map((p) => `${p.x.toFixed(1)},${yFor(p.v).toFixed(1)}`).join(" ");
+          return (
+            <g>
+              {pts.length >= 2 && (
+                <polyline
+                  fill="none"
+                  stroke={ln.color}
+                  stroke-width="2.4"
+                  stroke-dasharray={ln.dash}
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  points={poly}
+                />
+              )}
+              {pts.map((p) => (
+                <circle cx={p.x} cy={yFor(p.v)} r="4.5" fill={p.live ? "#ffffff" : ln.color} stroke={ln.color} stroke-width="2" />
+              ))}
+            </g>
+          );
+        })
+      }
+
+      {series.map((d, i) => (
+        <text x={xFor(i)} y={H - 8} text-anchor="middle" fill="#5b6961" font-size="11.5" font-family="IBM Plex Mono, monospace">
+          {fmtDateShort(d.date)}{d.isLiveToday ? " (live)" : ""}
+        </text>
+      ))}
+    </svg>
+
+    <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:var(--ink-2);">
+      {sharedLines.map((ln) => (
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <i style={`width:14px;height:3px;background:${ln.color};display:inline-block;border-radius:2px;`}></i>
+          {ln.label}
+        </span>
+      ))}
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;">
+    <Attribution methodNote="Hollow dots mark today's in-progress census before the 00:45 UTC daily close." />
+  </section>
+
+  {/* Auto-Generated Daily Threads */}
+  <section id="daily-thread" class="card reveal" style="--d:3">
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px;">
+      <div>
+        <h2 class="h2">Auto-written daily X threads</h2>
+        <p class="caption" style="margin:3px 0 0;">Built from templates and census numbers only (no LLM wording), checked by our neutral-language lint.</p>
+      </div>
+    </div>
+
+    <div class="two-col">
       {
         data.threads.map((th) => (
           <div style="background:var(--surface-subtle);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <span class="mono" style="font-weight:700;font-size:14px;">{th.date} Thread ({th.tweets.length} posts)</span>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+              <span class="mono" style="font-weight:600;font-size:14px;">{th.date} ({th.tweets.length} posts)</span>
               <div style="display:flex;gap:6px;">
                 <button
                   type="button"
                   class="btn btn-sm"
                   data-copy={th.tweets.map((t, i) => `${i + 1}/${th.tweets.length}\n${t}`).join("\n\n")}
                 >
-                  <Icon name="copy" size={12} />
-                  Copy All
+                  <Icon name="copy" size={13} />
+                  Copy all
                 </button>
                 <a href={th.x_intent_url} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
-                  <Icon name="share" size={12} />
-                  Open in X
+                  <Icon name="share" size={13} />
+                  Post to X
                 </a>
               </div>
             </div>
 
             <div style="display:flex;flex-direction:column;gap:8px;">
               {th.tweets.map((tw, idx) => (
-                <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12.5px;white-space:pre-line;color:var(--ink);">
-                  <span class="mono" style="font-size:10.5px;color:var(--ink-3);display:block;margin-bottom:4px;">
+                <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 13px;font-size:13.5px;white-space:pre-line;color:var(--ink);line-height:1.5;">
+                  <span class="mono caption" style="display:block;margin-bottom:4px;font-size:12px;">
                     {idx + 1} / {th.tweets.length}
                   </span>
                   {tw}

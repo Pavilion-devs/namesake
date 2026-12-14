@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { analyse } from "../engine/waves.js";
 import { facts, headline } from "../engine/copy.js";
-import { policyViolation } from "../engine/policy.js";
+import { policyViolation, tokenLabelWarning } from "../engine/policy.js";
 import { mooncat } from "./helpers.js";
 
 describe("language policy", () => {
@@ -9,6 +9,8 @@ describe("language policy", () => {
     expect(policyViolation("this one is a scam")).toBe("scam");
     expect(policyViolation("Real Cat launched 3rd", ["Real Cat"])).toBeNull();
     expect(policyViolation("Which one is real?")).toBe("real");
+    expect(tokenLabelWarning("Wash Leader")).toBe("Wash");
+    expect(tokenLabelWarning("Volume leader · 16 holders")).toBeNull();
   });
   it("generated copy for MOONCAT is neutral and specific", () => {
     const f = mooncat();

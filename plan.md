@@ -36,9 +36,8 @@
   - [x] Harden GitHub Actions workflows (fail on exhausted push retry, remove unused anchor secret from sweep/census, add thread gen to daily)
 - [x] **Urgent — Live collection (§3):** `COINGECKO_API_KEY` and `ANCHOR_KEYPAIR_B58` Actions secrets configured; live `sweep` dispatched on 13 Dec
 - [x] Generated outputs (§5): `thread.ts` daily X thread + Web Intent (**done**), Satori + Resvg 1200×630 OG PNG cards (`/og/today.png` + `/og/[slug].png`, **done**), clip (stretch / cut first)
-- [x] UX + UI (§6): Direction B (Editorial Light Analytics) Astro site built in `site/` (201 static pages) with instant ticker/mint lookup (`/lookup-index.json`), interactive Spotlight Launch-Burst Strip Plot, Address Mimicry + Solana RPC card, Rising Now, `/n/[slug]`, `/leaderboard` with archive date picker, `/weekly` index + threads, `/verify` live browser SHA-256 + Solana RPC check, `/method`, `/embed/[slug]`, and `vercel.json`
-- [ ] Deploy live on Vercel + optional mainnet anchor upgrade (0.01 SOL before final submission)
-- [ ] Package and submit (§7): README with "Judges: 3-minute tour", screenshots, ≤3-min video, Earn submission by 15 Dec 18:00 UTC
+- [x] UX + UI (§6): Direction B editorial data-desk redesign complete (all P1, P2, and P3 items from `ui-fix-list.md` except mainnet memo funding): Newsreader + IBM Plex Sans/Mono typography, WCAG AA contrast + focus rings, story-first Today page with front-door name/mint lookup & Today in one post, on-chart labelled timelines with 44px tap targets, mutually exclusive 100% volume bar, "The four tokens that matter", neutral terminology ("wave" everywhere), mobile drawer + sticky search, shared 0–100% Weekly comparison + table deltas, shortened Verify hashes/signatures + 12 Dec partial-day label, redesigned big-count Satori OG cards, and 404 page
+- [ ] **Final before submission:** fund mainnet anchor wallet (~0.01 SOL) & switch `SOLANA_CLUSTER=mainnet-beta`, deploy live on Vercel, README "Judges: 3-minute tour" + screenshots + ≤3-min demo video, submit on Earn by 15 Dec 18:00 UTC
 
 ---
 

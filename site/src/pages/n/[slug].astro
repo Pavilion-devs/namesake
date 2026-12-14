@@ -1,10 +1,23 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import Icon from "../../components/Icon.astro";
+import Headline from "../../components/Headline.astro";
 import BurstChart from "../../components/BurstChart.astro";
 import AddressPanel from "../../components/AddressPanel.astro";
 import Attribution from "../../components/Attribution.astro";
-import { fmtDateShort, fmtDateTime, fmtPct, fmtUsd, getSiteData, listingMeta, shortMint, type WaveRecord } from "../../lib/data";
+import {
+  fmtDateShort,
+  fmtDateTime,
+  fmtMonthYear,
+  fmtPct,
+  fmtUsd,
+  getSiteData,
+  humanStopReason,
+  methodCaption,
+  ordinal,
+  shortMint,
+  type WaveRecord,
+} from "../../lib/data";
 
 export function getStaticPaths() {
   const data = getSiteData();
@@ -23,45 +36,132 @@ interface Props {
 const { wave } = Astro.props;
 const c = wave.census;
 const cur = c.current;
-const lm = listingMeta(c.listing.state);
 const siteUrl = Astro.site?.toString().replace(/\/$/, "") ?? "";
 const shareUrl = `${siteUrl}/n/${wave.slug}`;
-const embedCode = `<iframe src="${siteUrl}/embed/${wave.slug}" width="520" height="320" frameborder="0" style="border-radius:14px;"></iframe>`;
+const embedCode = `<iframe src="${siteUrl}/embed/${wave.slug}" width="520" height="330" frameborder="0" style="border-radius:14px;"></iframe>`;
 const tweetText = `${c.headline}${cur && cur.peak_hour > 1 ? ` ${cur.peak_hour} launched in 1 hour.` : ""}\n\n${shareUrl}\n\nData by CoinGecko API`;
 const xIntent = `https://x.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
 
-const volLeaderPct = cur?.shares.leader ? Math.round(cur.shares.leader * 100) : 0;
-const volTrendPct = cur?.shares.trending && cur.trending.mint !== cur.leader?.mint ? Math.round(cur.shares.trending * 100) : 0;
-const volListedPct = cur?.shares.listed && c.listing.mint !== cur.leader?.mint && c.listing.mint !== cur.trending.mint ? Math.round(cur.shares.listed * 100) : 0;
-const volRestPct = Math.max(0, 100 - volLeaderPct - volTrendPct - volListedPct);
+// Find the four tokens that matter
+const firstMintRec = cur ? c.mints.find((m) => m.mint === cur.first.mint) : undefined;
+const trendingMintRec = c.mints.find((m) => m.mint === c.trending.mint);
+const listedMintRec = c.listing.mint ? c.mints.find((m) => m.mint === c.listing.mint) : undefined;
+const leaderMintRec = cur?.leader ? c.mints.find((m) => m.mint === cur.leader!.mint) : undefined;
 
-const earlierSwarms = (cur ? c.waves.slice(0, -1) : c.waves).filter((w) => w.count >= 5);
-const topMints = [...c.mints]
-  .sort((a, b) => {
-    const score = (m: typeof a) =>
-      (m.mint === c.listing.mint ? 40 : 0) +
-      (m.mint === c.trending.mint ? 30 : 0) +
-      (m.mint === cur?.leader?.mint ? 25 : 0) +
-      (m.mint === cur?.first.mint ? 15 : 0);
-    return score(b) - score(a) || b.vol24 - a.vol24;
-  })
-  .slice(0, 20);
+// Mutually exclusive volume segments that ALWAYS add up to 100% (using CSS variables)
+interface VolSeg {
+  label: string;
+  pct: number;
+  usd: number;
+  cssVar: string;
+}
+
+const totalVol = cur?.volume_reported_24h_usd ?? 0;
+const volSegments: VolSeg[] = [];
+if (cur && totalVol > 0) {
+  const claimed = new Set<string>();
+
+  if (cur.leader) {
+    claimed.add(cur.leader.mint);
+    const sameAsTrend = cur.leader.mint === c.trending.mint;
+    const sameAsListed = cur.leader.mint === c.listing.mint && c.listing.state === "listed-in-wave";
+    const extras = [sameAsTrend ? "trending" : "", sameAsListed ? "CoinGecko-listed" : ""].filter(Boolean);
+    const holderNote = c.wash.leader_holders != null ? `, ${c.wash.leader_holders} holders` : "";
+    volSegments.push({
+      label: `Volume leader (launched ${ordinal(cur.leader.rank)}${holderNote}${extras.length ? `; also ${extras.join(" & ")}` : ""})`,
+      pct: Math.round((cur.leader.vol24 / totalVol) * 100),
+      usd: cur.leader.vol24,
+      cssVar: c.wash.flagged ? "var(--vol-leader-caution)" : "var(--vol-leader)",
+    });
+  }
+
+  if (trendingMintRec && cur.trending.rank != null && !claimed.has(trendingMintRec.mint)) {
+    claimed.add(trendingMintRec.mint);
+    const sameAsListed = trendingMintRec.mint === c.listing.mint && c.listing.state === "listed-in-wave";
+    const pct = Math.round((trendingMintRec.vol24 / totalVol) * 100);
+    if (pct > 0 || trendingMintRec.vol24 > 0) {
+      volSegments.push({
+        label: `Trending token (launched ${ordinal(cur.trending.rank)}${sameAsListed ? "; also CoinGecko-listed" : ""})`,
+        pct,
+        usd: trendingMintRec.vol24,
+        cssVar: sameAsListed ? "var(--vol-listed)" : "var(--vol-trending)",
+      });
+    }
+  }
+
+  if (listedMintRec && c.listing.state === "listed-in-wave" && !claimed.has(listedMintRec.mint)) {
+    claimed.add(listedMintRec.mint);
+    const pct = Math.round((listedMintRec.vol24 / totalVol) * 100);
+    volSegments.push({
+      label: `CoinGecko-listed token${listedMintRec.rank ? ` (launched ${ordinal(listedMintRec.rank)})` : ""}`,
+      pct,
+      usd: listedMintRec.vol24,
+      cssVar: "var(--vol-listed)",
+    });
+  }
+
+  const usedPct = volSegments.reduce((s, x) => s + x.pct, 0);
+  const usedUsd = volSegments.reduce((s, x) => s + x.usd, 0);
+  const restPct = Math.max(0, 100 - usedPct);
+  const restUsd = Math.max(0, totalVol - usedUsd);
+  if (restPct > 0 || !volSegments.length) {
+    volSegments.push({
+      label: "All other tokens in this wave",
+      pct: restPct,
+      usd: restUsd,
+      cssVar: "var(--vol-other)",
+    });
+  }
+}
+
+const earlierWaves = (cur ? c.waves.slice(0, -1) : c.waves).filter((w) => w.count >= 5);
+
+// Sortable token rows for the full list (up to 60 key/highest-volume + earliest mints so the DOM stays snappy)
+const waveRows = [...c.mints]
+  .sort((a, b) => (a.rank ?? 999999) - (b.rank ?? 999999))
+  .map((m) => {
+    const roles: { text: string; tone: "lime" | "amber" | "forest" | "neutral" }[] = [];
+    if (m.listed) roles.push({ text: "CoinGecko listed", tone: "lime" });
+    if (m.mint === c.trending.mint) roles.push({ text: "Trending", tone: "forest" });
+    if (m.mint === cur?.leader?.mint) {
+      roles.push({ text: "Volume leader", tone: "forest" });
+      if (c.wash.flagged && c.wash.leader_holders != null) {
+        roles.push({ text: `${c.wash.leader_holders} holders`, tone: "amber" });
+      }
+    }
+    if (m.mint === cur?.first.mint) roles.push({ text: "1st launch", tone: "neutral" });
+    return {
+      mint: m.mint,
+      rank: m.rank,
+      launchedAt: m.launched_at,
+      dex: m.dex ?? "—",
+      vol24: m.vol24,
+      reserve: m.reserve,
+      roles,
+    };
+  });
+
+const keySet = new Set([cur?.first.mint, c.trending.mint, c.listing.mint, cur?.leader?.mint].filter(Boolean));
+const displayRows = [
+  ...waveRows.filter((r) => keySet.has(r.mint)),
+  ...waveRows.filter((r) => !keySet.has(r.mint)).sort((a, b) => b.vol24 - a.vol24 || (a.rank ?? 999999) - (b.rank ?? 999999)),
+].slice(0, 60);
 ---
 
 <Layout
-  title={`${wave.displayLabel} — Namesake Census Card`}
+  title={`${wave.displayLabel} — Namesake Census`}
   description={c.headline}
   activeNav="today"
   ogImage={`/og/${wave.slug}.png`}
 >
   {/* Breadcrumb + Share Actions */}
   <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
-    <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-3);">
+    <div style="display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-3);">
       <a href="/" style="font-weight:600;color:var(--forest);">← Today</a>
       <span>/</span>
       <a href="/leaderboard" style="color:var(--ink-2);">Leaderboard</a>
       <span>/</span>
-      <span class="mono" style="color:var(--ink);">{wave.displayLabel}</span>
+      <span style="color:var(--ink);font-weight:600;">{wave.displayLabel}</span>
     </div>
 
     <div style="display:flex;flex-wrap:wrap;gap:6px;">
@@ -80,267 +180,305 @@ const topMints = [...c.mints]
     </div>
   </div>
 
-  {/* Hero Census Card */}
-  <section class="card reveal" style="--d:0;margin-bottom:14px;">
-    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;">
-      <span class={`badge badge-${lm.tone}`}>{lm.label}</span>
-      {c.wash.flagged && (
-        <span class="badge badge-amber">
-          <Icon name="alert" size={12} />
-          Wash-flagged leader ({c.wash.leader_holders} holders)
-        </span>
-      )}
-      {c.address?.exceeds_control && (
-        <span class="badge badge-amber">
-          <Icon name="fingerprint" size={12} />
-          {c.address.similar_mints} look-alike addresses
-        </span>
-      )}
+  {/* 1. Headline Sentence + 2. Labelled Timeline */}
+  <section class="card reveal" style="--d:0;margin-bottom:16px;">
+    <Headline text={c.headline} tag="h1" style="margin-bottom:8px;" />
+    <p class="caption" style="margin:0 0 16px;">
+      Snapshot from {fmtDateTime(wave.asOf)}. {methodCaption(c)}
       {wave.history.length >= 2 && (
-        <span class="badge badge-neutral mono">
-          Wave growth: {wave.history.map((h) => h.n).join(" → ")}
-        </span>
+        <> Observed across {wave.history.length} days ({wave.history.map((h) => `${fmtDateShort(h.date)}: ${h.n}`).join(" → ")}).</>
       )}
-      <span class="mono" style="margin-left:auto;font-size:11.5px;color:var(--ink-3);">
-        Snapshot: {fmtDateTime(wave.asOf)}
-      </span>
-    </div>
+    </p>
 
-    <h1 class="h1" style="margin-bottom:14px;">{c.headline}</h1>
-
-    {/* 5 Compact KPI Cells */}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:18px;">
-      <div class="stat-tile forest">
-        <div class="stat-tile-k">Current Wave</div>
-        <div class="stat-tile-v mono">{c.counts.is_floor ? "≥" : ""}{cur?.n ?? 0}</div>
-        <div class="stat-tile-s">{c.counts.all_time} all-time · {c.counts.same_ticker} same ticker</div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-tile-k">Peak Hour</div>
-        <div class="stat-tile-v mono">{cur?.peak_hour ?? 0}/hr</div>
-        <div class="stat-tile-s">{cur?.median_gap_s != null ? `Median gap ${Math.round(cur.median_gap_s)}s` : "Launch burst"}</div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-tile-k">Trending Rank</div>
-        <div class="stat-tile-v mono">{cur?.trending.rank ? `#${cur.trending.rank}` : "Older"}</div>
-        <div class="stat-tile-s">{cur?.trending.launched_at ? fmtDateShort(cur.trending.launched_at) : "—"}</div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-tile-k">Volume Leader</div>
-        <div class="stat-tile-v mono">{cur?.leader ? `#${cur.leader.rank}` : "—"}</div>
-        <div class="stat-tile-s">{cur?.leader ? `${Math.round(cur.leader.share * 100)}% · ${fmtUsd(cur.leader.vol24)}` : "—"}</div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-tile-k">24h+ Dormant</div>
-        <div class="stat-tile-v mono">{fmtPct(cur?.exit.dormant_share)}</div>
-        <div class="stat-tile-s">{cur ? `${cur.exit.dormant}/${cur.exit.eligible} <$100 vol` : "—"}</div>
-      </div>
-    </div>
-
-    {cur && <BurstChart census={c} id={`card-burst-${wave.slug}`} />}
-
-    {/* Concise Key Facts Strip */}
     {
-      c.facts.length > 0 && (
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:14px;">
-          {c.facts.map((line) => (
-            <div style="background:var(--surface-subtle);border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:12.5px;color:var(--ink-2);">
-              {line}
-            </div>
-          ))}
+      cur && cur.n > 1 ? (
+        <BurstChart census={c} id={`card-${wave.slug}`} />
+      ) : (
+        <div style="padding:20px;border-radius:12px;background:var(--surface-subtle);border:1px solid var(--border);color:var(--ink-2);font-size:15px;">
+          Only 1 token named <strong>{wave.displayLabel}</strong> found in the last 7 days.
         </div>
       )
     }
 
-    <Attribution methodNote={c.method_note} />
+    <Attribution />
   </section>
 
-  {/* Second Row: Address Mimicry + Volume/Listing Reality */}
-  <section class="bento-main" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-bottom:14px;">
-    <AddressPanel census={c} />
+  {/* 3. The Four Tokens That Matter */}
+  <section class="card reveal" style="--d:1;margin-bottom:16px;">
+    <h2 class="h2" style="margin-bottom:4px;">The four tokens that matter</h2>
+    <p class="caption" style="margin:0 0 14px;">First launch, the trending token, CoinGecko's listing, and the volume leader side by side.</p>
 
-    <div class="card reveal" style="--d:2">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-        <div style="display:flex;align-items:center;gap:7px;">
-          <span class="kpi-icon" style="width:26px;height:26px;"><Icon name="chart" size={14} /></span>
-          <div>
-            <h3 class="h3">Reported 24h Volume Split</h3>
-            <div style="font-size:11.5px;color:var(--ink-3);">
-              Total wave reported: <span class="mono" style="color:var(--ink);font-weight:600;">{fmtUsd(cur?.volume_reported_24h_usd ?? 0)}</span>
-            </div>
-          </div>
-        </div>
-        {c.wash.flagged && <span class="badge badge-amber">Wash flag</span>}
-      </div>
-
-      {/* Segmented Visual Bar */}
-      <div style="display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--surface-subtle);gap:2px;margin-bottom:12px;">
-        {volLeaderPct > 0 && <div style={`width:${volLeaderPct}%;background:${c.wash.flagged ? "#e08619" : "#11382b"};`}></div>}
-        {volTrendPct > 0 && <div style={`width:${volTrendPct}%;background:#3a6b59;`}></div>}
-        {volListedPct > 0 && <div style={`width:${volListedPct}%;background:#8dc63f;`}></div>}
-        {volRestPct > 0 && <div style={`width:${volRestPct}%;background:#d8e0d5;`}></div>}
-      </div>
-
-      <div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;">
+    <div class="four-grid">
+      {/* First to launch */}
+      <div class="four-row">
+        <div class="four-role">First to launch</div>
         {
-          cur?.leader && (
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="display:inline-flex;align-items:center;gap:6px;">
-                <i style={`width:9px;height:9px;border-radius:50%;background:${c.wash.flagged ? "#e08619" : "#11382b"};display:inline-block;`}></i>
-                Volume Leader (#{cur.leader.rank}) {c.wash.leader_holders != null ? `· ${c.wash.leader_holders} holders` : ""}
-              </span>
-              <span class="mono" style="font-weight:600;">{volLeaderPct}% ({fmtUsd(cur.leader.vol24)})</span>
-            </div>
+          cur ? (
+            <>
+              <div class="four-main">
+                <a href={`https://solscan.io/token/${cur.first.mint}`} target="_blank" rel="noopener noreferrer" class="mono four-mint">
+                  {shortMint(cur.first.mint)} ↗
+                </a>
+                <span class="badge badge-neutral">1st</span>
+              </div>
+              <div class="caption">
+                Launched {fmtDateTime(cur.first.launched_at)} · Reported 24h volume: {fmtUsd(firstMintRec?.vol24 ?? 0)}
+              </div>
+            </>
+          ) : (
+            <div class="caption">No current wave in the last 7 days.</div>
           )
         }
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="display:inline-flex;align-items:center;gap:6px;">
-            <i style="width:9px;height:9px;border-radius:50%;background:#8dc63f;display:inline-block;"></i>
-            CoinGecko Listed ({c.listing.coin_id ?? "none"})
+      </div>
+
+      {/* Trending token */}
+      <div class="four-row">
+        <div class="four-role">Trending token</div>
+        <div class="four-main">
+          <a href={`https://solscan.io/token/${c.trending.mint}`} target="_blank" rel="noopener noreferrer" class="mono four-mint">
+            {shortMint(c.trending.mint)} ↗
+          </a>
+          <span class="badge badge-forest">
+            {cur?.trending.rank ? `Launched ${ordinal(cur.trending.rank)}` : "Launched before this wave"}
           </span>
-          <span class="mono" style="font-weight:600;">{fmtPct(cur?.shares.listed)}</span>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="display:inline-flex;align-items:center;gap:6px;">
-            <i style="width:9px;height:9px;border-radius:50%;background:#c8d2c5;display:inline-block;"></i>
-            Unlisted Same-Name Mints
-          </span>
-          <span class="mono" style="font-weight:600;">{fmtPct(cur?.shares.unlisted)}</span>
+        <div class="caption">
+          {cur?.trending.launched_at ? `Launched ${fmtDateTime(cur.trending.launched_at)}` : "On GeckoTerminal trending list"} · Reported 24h volume: {fmtUsd(trendingMintRec?.vol24 ?? 0)}
         </div>
       </div>
 
-      {/* CoinGecko Listing Evidence Box */}
-      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+      {/* CoinGecko-listed token */}
+      <div class="four-row">
+        <div class="four-role">CoinGecko-listed token</div>
         {
           c.listing.mint ? (
             <>
-              <div style="font-size:12px;">
-                <span class="muted">Listed mint:</span>{" "}
-                <a href={`https://solscan.io/token/${c.listing.mint}`} target="_blank" rel="noopener" class="mono" style="font-weight:600;color:var(--forest);">
+              <div class="four-main">
+                <a href={`https://solscan.io/token/${c.listing.mint}`} target="_blank" rel="noopener noreferrer" class="mono four-mint">
                   {shortMint(c.listing.mint)} ↗
                 </a>
-                {c.listing.holders != null && <span class="muted"> · {c.listing.holders.toLocaleString("en-US")} holders</span>}
+                <span class="badge badge-lime">
+                  {c.listing.state === "listed-in-wave" && listedMintRec?.rank
+                    ? `Launched ${ordinal(listedMintRec.rank)}`
+                    : c.listing.launched_at
+                      ? `From ${fmtMonthYear(c.listing.launched_at)}`
+                      : "Listed"}
+                </span>
               </div>
-              <span class="badge badge-lime">
-                {c.listing.platform_match ? "Platform address verified ✓" : "CG id linked"}
-              </span>
+              <div class="caption">
+                {c.listing.platform_match ? "Solana address verified in CoinGecko platform list" : "CoinGecko ID linked"}
+                {c.listing.holders != null ? ` · ${c.listing.holders.toLocaleString("en-US")} holders` : ""}
+                {c.listing.state === "listed-older-inactive" ? " · little current trading" : ""}
+              </div>
             </>
           ) : (
-            <div style="font-size:12px;color:var(--ink-2);">No Solana mint with this exact name is listed on CoinGecko.</div>
+            <>
+              <div class="four-main">
+                <span style="font-weight:600;color:var(--ink-2);">None</span>
+                <span class="badge badge-neutral">Not listed</span>
+              </div>
+              <div class="caption">No Solana mint with this exact name is listed on CoinGecko.</div>
+            </>
           )
         }
       </div>
 
-      {/* Earlier Waves Strip */}
-      {
-        earlierSwarms.length > 0 && (
-          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
-            <div class="eyebrow" style="margin-bottom:6px;">Earlier Swarms of {wave.displayLabel}</div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              {earlierSwarms.map((ew) => (
-                <span class="badge badge-neutral mono">
-                  {fmtDateShort(ew.start)} {ew.start.slice(0, 4)} · {ew.count} tokens ({ew.peak_hour}/hr)
-                </span>
-              ))}
-            </div>
-          </div>
-        )
-      }
+      {/* Volume leader */}
+      <div class="four-row">
+        <div class="four-role">Volume leader</div>
+        {
+          cur?.leader ? (
+            <>
+              <div class="four-main">
+                <a href={`https://solscan.io/token/${cur.leader.mint}`} target="_blank" rel="noopener noreferrer" class="mono four-mint">
+                  {shortMint(cur.leader.mint)} ↗
+                </a>
+                <span class="badge badge-neutral">Launched {ordinal(cur.leader.rank)}</span>
+                {c.wash.flagged && c.wash.leader_holders != null && (
+                  <span class="badge badge-amber">{c.wash.leader_holders} holders</span>
+                )}
+              </div>
+              <div class="caption">
+                {Math.round(cur.leader.share * 100)}% of wave reported volume ({fmtUsd(cur.leader.vol24)})
+                {!c.wash.flagged && c.wash.leader_holders != null ? ` · ${c.wash.leader_holders.toLocaleString("en-US")} holders` : ""}
+              </div>
+            </>
+          ) : (
+            <div class="caption">No reported 24h volume recorded.</div>
+          )
+        }
+      </div>
     </div>
   </section>
 
-  {/* Notable Mints Table */}
+  {/* 4. Fixed Non-Overlapping Volume Bar + 5. Look-Alike Addresses */}
+  <section class="two-col" style="margin-bottom:16px;">
+    <div class="card reveal" style="--d:2">
+      <h2 class="h2" style="font-size:20px;margin-bottom:4px;">Reported 24h volume split</h2>
+      <p class="caption" style="margin:0 0 14px;">
+        Total reported across this wave: <strong class="mono" style="color:var(--ink);">{fmtUsd(totalVol)}</strong>. Segments do not overlap and sum to 100%.
+      </p>
+
+      {
+        volSegments.length > 0 ? (
+          <>
+            <div style="display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--surface-subtle);gap:2px;margin-bottom:14px;">
+              {volSegments.map((s) => s.pct > 0 && <div style={`width:${s.pct}%;background:${s.cssVar};`} title={`${s.label}: ${s.pct}%`}></div>)}
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:13.5px;">
+              {volSegments.map((s) => (
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                  <span style="display:inline-flex;align-items:center;gap:8px;color:var(--ink-2);">
+                    <i style={`width:10px;height:10px;border-radius:3px;background:${s.cssVar};display:inline-block;flex-shrink:0;`}></i>
+                    <span>{s.label}</span>
+                  </span>
+                  <span class="mono" style="font-weight:600;white-space:nowrap;">
+                    {s.pct}% ({fmtUsd(s.usd)})
+                  </span>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p class="caption" style="margin:0;">No reported 24h volume in this wave.</p>
+        )
+      }
+
+      {
+        cur && cur.exit.eligible > 0 && (
+          <p class="caption" style="margin:14px 0 0;padding-top:12px;border-top:1px solid var(--border);">
+            <strong style="color:var(--ink);">After 24 hours:</strong> {cur.exit.dormant} of {cur.exit.eligible} tokens older than 24h ({fmtPct(cur.exit.dormant_share)}) had under $100 in 24h volume.
+          </p>
+        )
+      }
+
+      {
+        earlierWaves.length > 0 && (
+          <p class="caption" style="margin:10px 0 0;padding-top:10px;border-top:1px solid var(--border);">
+            <strong style="color:var(--ink);">Earlier waves:</strong>{" "}
+            {earlierWaves.map((ew) => `${fmtMonthYear(ew.start)} (${ew.count} tokens, ${ew.peak_hour}/hr peak)`).join("; ")}. {c.counts.all_time} same-name tokens found all-time.
+          </p>
+        )
+      }
+    </div>
+
+    <AddressPanel census={c} />
+  </section>
+
+  {/* 6. Full Token List (sortable) */}
   <section class="card reveal" style="--d:3">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
       <div>
-        <h2 class="h2">Key Mints in Wave</h2>
-        <div style="font-size:12px;color:var(--ink-3);">Showing top {topMints.length} of {c.mints.length} recorded mints · Click any address for Solscan</div>
+        <h2 class="h2">Tokens in this wave</h2>
+        <p class="caption" style="margin:2px 0 0;">
+          Showing {displayRows.length} of {c.mints.length} recorded tokens. {humanStopReason(c.enumeration.queries)}
+        </p>
       </div>
-      <div class="mono" style="font-size:11.5px;color:var(--ink-3);">
-        {c.enumeration.pages} pages · stop: {c.enumeration.queries.map((q) => q.stop).join(", ")}
-      </div>
+      <select class="btn btn-sm" data-mint-sort aria-label="Sort token list">
+        <option value="rank">Sort: Launch order</option>
+        <option value="vol24">Sort: Reported 24h volume</option>
+        <option value="reserve">Sort: Pool reserve</option>
+      </select>
     </div>
 
     <div class="table-wrap">
-      <table class="data-table">
+      <table class="data-table sticky-first">
         <thead>
           <tr>
-            <th>Rank</th>
-            <th>Mint Address</th>
+            <th>Launched</th>
+            <th>Mint address</th>
             <th>Role</th>
             <th>Launched (UTC)</th>
             <th>DEX</th>
-            <th>Reported 24h Vol</th>
+            <th>Reported 24h volume</th>
             <th>Reserve</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody data-mint-tbody>
           {
-            topMints.map((m) => {
-              const roles: { text: string; tone: "lime" | "amber" | "forest" | "neutral" }[] = [];
-              if (m.listed) roles.push({ text: "CG Listed", tone: "lime" });
-              if (m.mint === c.trending.mint) roles.push({ text: "Trending", tone: "forest" });
-              if (m.mint === cur?.leader?.mint) roles.push({ text: c.wash.flagged ? "Wash Leader" : "Vol Leader", tone: c.wash.flagged ? "amber" : "forest" });
-              if (m.mint === cur?.first.mint) roles.push({ text: "First", tone: "neutral" });
-              return (
-                <tr>
-                  <td class="mono" style="font-weight:600;">{m.rank != null ? `#${m.rank}` : "Older"}</td>
-                  <td class="mono">
-                    <a href={`https://solscan.io/token/${m.mint}`} target="_blank" rel="noopener noreferrer" style="color:var(--forest);font-weight:600;">
-                      {shortMint(m.mint)} ↗
-                    </a>
-                  </td>
-                  <td>
-                    <div style="display:flex;flex-wrap:wrap;gap:4px;">
-                      {roles.length ? roles.map((r) => <span class={`badge badge-${r.tone}`}>{r.text}</span>) : <span class="muted">—</span>}
-                    </div>
-                  </td>
-                  <td class="mono" style="color:var(--ink-2);">{m.launched_at.slice(0, 16).replace("T", " ")}</td>
-                  <td><span class="badge badge-neutral">{m.dex ?? "—"}</span></td>
-                  <td class="mono">{fmtUsd(m.vol24)}</td>
-                  <td class="mono" style="color:var(--ink-2);">{fmtUsd(m.reserve)}</td>
-                </tr>
-              );
-            })
+            displayRows.map((m) => (
+              <tr data-rank={m.rank ?? 999999} data-vol={m.vol24} data-res={m.reserve}>
+                <td class="mono" style="font-weight:600;">
+                  {m.rank != null ? ordinal(m.rank) : <abbr title="Launched before this wave">—</abbr>}
+                </td>
+                <td class="mono">
+                  <a href={`https://solscan.io/token/${m.mint}`} target="_blank" rel="noopener noreferrer" style="color:var(--forest);font-weight:600;">
+                    {shortMint(m.mint)} ↗
+                  </a>
+                </td>
+                <td>
+                  <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                    {m.roles.length ? m.roles.map((r) => <span class={`badge badge-${r.tone}`}>{r.text}</span>) : <span class="muted">—</span>}
+                  </div>
+                </td>
+                <td class="mono" style="color:var(--ink-2);">{m.launchedAt.slice(0, 16).replace("T", " ")}</td>
+                <td>{m.dex}</td>
+                <td class="mono">{fmtUsd(m.vol24)}</td>
+                <td class="mono" style="color:var(--ink-2);">{fmtUsd(m.reserve)}</td>
+              </tr>
+            ))
           }
         </tbody>
       </table>
     </div>
-    <Attribution methodNote="On-chain mint addresses link to Solscan · Volume is as reported by GeckoTerminal" />
+    <Attribution methodNote="Volume is as reported by GeckoTerminal and may include wash trading." />
   </section>
 </Layout>
 
 <style>
-  .stat-tile {
+  .four-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .four-row {
     background: var(--surface-subtle);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 12px 14px;
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
   }
-  .stat-tile.forest {
-    background: var(--forest);
-    border-color: var(--forest);
-    color: #fff;
-  }
-  .stat-tile-k {
-    font-size: 11px;
+  .four-role {
+    font-size: 12.5px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--ink-3);
   }
-  .stat-tile.forest .stat-tile-k,
-  .stat-tile.forest .stat-tile-s {
-    color: rgba(255, 255, 255, 0.72);
+  .four-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
   }
-  .stat-tile-v {
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    margin: 2px 0;
+  .four-mint {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--forest);
   }
-  .stat-tile-s {
-    font-size: 11.5px;
-    color: var(--ink-2);
+  .four-mint:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 760px) {
+    .four-grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
+
+<script>
+  const sel = document.querySelector<HTMLSelectElement>("[data-mint-sort]");
+  const tbody = document.querySelector<HTMLElement>("[data-mint-tbody]");
+  sel?.addEventListener("change", () => {
+    if (!tbody) return;
+    const rows = Array.from(tbody.querySelectorAll<HTMLTableRowElement>("tr"));
+    const mode = sel.value;
+    rows.sort((a, b) => {
+      if (mode === "vol24") return Number(b.dataset.vol) - Number(a.dataset.vol);
+      if (mode === "reserve") return Number(b.dataset.res) - Number(a.dataset.res);
+      return Number(a.dataset.rank) - Number(b.dataset.rank);
+    });
+    rows.forEach((r) => tbody.appendChild(r));
+  });
+</script>

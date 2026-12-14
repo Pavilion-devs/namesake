@@ -1,0 +1,44 @@
+---
+import { splitHeadlineCount } from "../lib/data";
+
+interface Props {
+  text: string;
+  tag?: "h1" | "h2";
+  style?: string;
+}
+
+const { text, tag = "h1", style = "" } = Astro.props;
+const parts = splitHeadlineCount(text);
+---
+
+{
+  tag === "h1" ? (
+    <h1 class="h1" style={style}>
+      {parts.count ? (
+        <>
+          <span class="count-mark">
+            {parts.isFloor && <abbr title="We may have missed some tokens; this is a minimum.">≥</abbr>}
+            {parts.count}
+          </span>
+          {parts.rest}
+        </>
+      ) : (
+        text
+      )}
+    </h1>
+  ) : (
+    <h2 class="h2" style={style}>
+      {parts.count ? (
+        <>
+          <span class="count-mark">
+            {parts.isFloor && <abbr title="We may have missed some tokens; this is a minimum.">≥</abbr>}
+            {parts.count}
+          </span>
+          {parts.rest}
+        </>
+      ) : (
+        text
+      )}
+    </h2>
+  )
+}

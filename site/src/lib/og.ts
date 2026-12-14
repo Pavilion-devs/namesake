@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
 import type { DailyPoint, WaveRecord } from "./data";
-import { fmtDateShort, fmtPct, listingMeta } from "./data";
+import { fmtDateShort, fmtNum, fmtPct, listingMeta, ordinal } from "./data";
 
 const require = createRequire(import.meta.url);
 
@@ -12,15 +12,16 @@ let fontsCache: { name: string; data: Buffer; weight: 400 | 600 | 700; style: "n
 function getFonts() {
   if (fontsCache) return fontsCache;
   fontsCache = [
-    { name: "Inter", data: readFileSync(require.resolve("@fontsource/inter/files/inter-latin-400-normal.woff")), weight: 400, style: "normal" },
-    { name: "Inter", data: readFileSync(require.resolve("@fontsource/inter/files/inter-latin-600-normal.woff")), weight: 600, style: "normal" },
-    { name: "Inter", data: readFileSync(require.resolve("@fontsource/inter/files/inter-latin-700-normal.woff")), weight: 700, style: "normal" },
-    { name: "JetBrains Mono", data: readFileSync(require.resolve("@fontsource/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff")), weight: 600, style: "normal" },
+    { name: "Newsreader", data: readFileSync(require.resolve("@fontsource/newsreader/files/newsreader-latin-600-normal.woff")), weight: 600, style: "normal" },
+    { name: "IBM Plex Sans", data: readFileSync(require.resolve("@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff")), weight: 400, style: "normal" },
+    { name: "IBM Plex Sans", data: readFileSync(require.resolve("@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff")), weight: 600, style: "normal" },
+    { name: "IBM Plex Sans", data: readFileSync(require.resolve("@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff")), weight: 700, style: "normal" },
+    { name: "IBM Plex Mono", data: readFileSync(require.resolve("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff")), weight: 600, style: "normal" },
   ];
   return fontsCache;
 }
 
-/** Keep OG strings strictly within ASCII + middle dot supported by Inter Latin WOFF so Satori never renders missing-glyph boxes. */
+/** Strictly ASCII + middle dot supported by Latin WOFF fonts so Satori never emits tofu boxes. */
 function ogSafe(s: string): string {
   const cleaned = s
     .replace(/≥(\d[\d,]*)/g, "$1+")
@@ -41,12 +42,17 @@ function el(type: string, style: Record<string, unknown>, ...children: unknown[]
   return { type, props: { style: fullStyle, children: flat.length === 1 ? flat[0] : flat } };
 }
 
+/** Extract the second (CoinGecko listing) sentence from a census headline cleanly. */
+function listingSentence(headline: string): string {
+  const idx = headline.indexOf(". ");
+  return idx > 0 ? ogSafe(headline.slice(idx + 2)) : ogSafe(headline);
+}
+
 export async function renderWaveOgPng(wave: WaveRecord): Promise<Buffer> {
   const c = wave.census;
   const cur = c.current;
   const lm = listingMeta(c.listing.state);
 
-  // Build 28-bin launch histogram heights
   const waveMints = c.mints.filter((m) => m.rank != null).sort((a, b) => Date.parse(a.launched_at) - Date.parse(b.launched_at));
   const BINS = 28;
   const counts = new Array<number>(BINS).fill(0);
@@ -60,39 +66,43 @@ export async function renderWaveOgPng(wave: WaveRecord): Promise<Buffer> {
   }
   const maxBin = Math.max(1, ...counts);
   const peakIdx = counts.indexOf(maxBin);
+  const startDate = waveMints.length ? fmtDateShort(waveMints[0].launched_at) : fmtDateShort(wave.date);
+  const endDate = waveMints.length ? fmtDateShort(waveMints[waveMints.length - 1].launched_at) : fmtDateShort(wave.date);
 
-  const badgeBg = lm.tone === "lime" ? "#eef7e1" : lm.tone === "amber" ? "#fef4e4" : "#eff2ed";
-  const badgeColor = lm.tone === "lime" ? "#2c5209" : lm.tone === "amber" ? "#8a4800" : "#4b5851";
+  const countText = `${cur?.n ?? 0}${c.counts.is_floor ? "+" : ""}`;
+  const trendText = cur?.trending.rank ? `Trending token launched ${ordinal(cur.trending.rank)}` : "Trending token launched before wave";
+  const leaderText = cur?.leader
+    ? `Volume leader launched ${ordinal(cur.leader.rank)}${c.wash.leader_holders != null ? ` (${c.wash.leader_holders} holders)` : ""}`
+    : "";
+  const bottomFact = [trendText, leaderText].filter(Boolean).join(" · ");
 
   const tree = el(
     "div",
     {
       width: "1200px",
       height: "630px",
-      display: "flex",
       flexDirection: "column",
       justifyContent: "space-between",
       background: "#f5f6f2",
-      padding: "40px 48px",
-      fontFamily: "Inter",
+      padding: "38px 48px",
+      fontFamily: "IBM Plex Sans",
       color: "#111814",
     },
     // Top bar
     el(
       "div",
-      { display: "flex", alignItems: "center", justifyContent: "space-between" },
+      { alignItems: "center", justifyContent: "space-between" },
       el(
         "div",
-        { display: "flex", alignItems: "center", gap: "12px" },
+        { alignItems: "center", gap: "12px" },
         el(
           "div",
           {
-            width: "38px",
-            height: "38px",
-            borderRadius: "10px",
+            width: "36px",
+            height: "36px",
+            borderRadius: "9px",
             background: "#11382b",
             color: "#8dc63f",
-            display: "flex",
             alignItems: "center",
             justifyContent: "center",
             fontSize: "20px",
@@ -100,19 +110,18 @@ export async function renderWaveOgPng(wave: WaveRecord): Promise<Buffer> {
           },
           "N",
         ),
-        el("div", { fontSize: "24px", fontWeight: 700, letterSpacing: "-0.03em" }, "Namesake"),
-        el("div", { fontSize: "15px", color: "#7c8a82", marginLeft: "6px" }, "Solana Same-Name Census"),
+        el("div", { fontFamily: "Newsreader", fontSize: "28px", fontWeight: 600 }, "Namesake"),
       ),
       el(
         "div",
-        { display: "flex", alignItems: "center", gap: "10px" },
+        { alignItems: "center", gap: "10px" },
         el(
           "div",
           {
             padding: "6px 14px",
             borderRadius: "999px",
-            background: badgeBg,
-            color: badgeColor,
+            background: lm.tone === "lime" ? "#eef7e1" : "#edf1ea",
+            color: lm.tone === "lime" ? "#274b07" : "#3b4841",
             fontSize: "15px",
             fontWeight: 600,
           },
@@ -124,139 +133,139 @@ export async function renderWaveOgPng(wave: WaveRecord): Promise<Buffer> {
             padding: "6px 14px",
             borderRadius: "999px",
             background: "#ffffff",
-            border: "1px solid #dfe5dc",
-            fontFamily: "JetBrains Mono",
-            fontSize: "14px",
-            color: "#4b5851",
+            border: "1px solid #dfe4db",
+            fontFamily: "IBM Plex Mono",
+            fontSize: "15px",
+            color: "#3b4841",
           },
-          fmtDateShort(wave.date) + " 2026",
+          `${fmtDateShort(wave.date)} 2026`,
         ),
       ),
     ),
 
-    // Main Card
+    // Main Card — Big Count Hero + One Sentence + Dated Mini Chart + Plain Fact Line
     el(
       "div",
       {
-        display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
         background: "#ffffff",
-        border: "1px solid #dfe5dc",
-        borderRadius: "22px",
-        padding: "32px 36px",
-        height: "445px",
+        border: "1px solid #dfe4db",
+        borderRadius: "20px",
+        padding: "32px 38px",
+        height: "452px",
       },
-      // Headline
+      // Hero count row (big enough to read cleanly at 500px wide on X!)
       el(
         "div",
-        { display: "flex", flexDirection: "column", gap: "10px" },
+        { alignItems: "flex-end", justifyContent: "space-between", gap: "28px" },
         el(
           "div",
-          { fontSize: "14px", fontWeight: 600, color: "#6ea925", textTransform: "uppercase", letterSpacing: "0.06em" },
-          ogSafe(wave.displayLabel),
-        ),
-        el(
-          "div",
-          { fontSize: "30px", fontWeight: 700, letterSpacing: "-0.028em", lineHeight: 1.2 },
-          ogSafe(c.headline),
-        ),
-      ),
-
-      // Mini Launch Burst Bars
-      el(
-        "div",
-        {
-          display: "flex",
-          alignItems: "flex-end",
-          gap: "8px",
-          height: "110px",
-          padding: "8px 0 4px",
-          borderBottom: "1px solid #e6ebe3",
-        },
-        ...counts.map((v, i) =>
-          el("div", {
-            flex: 1,
-            height: `${Math.max(8, Math.round((v / maxBin) * 96))}px`,
-            borderRadius: "5px 5px 2px 2px",
-            background: i === peakIdx ? "#11382b" : v > maxBin * 0.45 ? "#8dc63f" : "#dce4d8",
-          }),
-        ),
-      ),
-
-      // 4 Stat Tiles
-      el(
-        "div",
-        { display: "flex", gap: "14px" },
-        el(
-          "div",
-          {
-            flex: 1,
-            display: "flex",
-            flexDirection: "column",
-            background: "#11382b",
-            color: "#ffffff",
-            borderRadius: "14px",
-            padding: "14px 18px",
-          },
-          el("div", { fontSize: "13px", color: "rgba(255,255,255,0.72)", fontWeight: 600 }, "SAME-NAME WAVE"),
-          el("div", { fontSize: "32px", fontWeight: 700, fontFamily: "JetBrains Mono" }, `${cur?.n ?? 0}${c.counts.is_floor ? "+" : ""}`),
-        ),
-        el(
-          "div",
-          { flex: 1, display: "flex", flexDirection: "column", background: "#f5f6f2", borderRadius: "14px", padding: "14px 18px" },
-          el("div", { fontSize: "13px", color: "#7c8a82", fontWeight: 600 }, "PEAK HOUR"),
-          el("div", { fontSize: "32px", fontWeight: 700, fontFamily: "JetBrains Mono" }, `${cur?.peak_hour ?? 0}/hr`),
-        ),
-        el(
-          "div",
-          { flex: 1, display: "flex", flexDirection: "column", background: "#f5f6f2", borderRadius: "14px", padding: "14px 18px" },
-          el("div", { fontSize: "13px", color: "#7c8a82", fontWeight: 600 }, "TRENDING / LEADER"),
-          el(
-            "div",
-            { fontSize: "26px", fontWeight: 700, fontFamily: "JetBrains Mono" },
-            `${cur?.trending.rank ? `#${cur.trending.rank}` : "Old"} / ${cur?.leader ? `#${cur.leader.rank}` : "-"}`,
-          ),
-        ),
-        el(
-          "div",
-          {
-            flex: 1,
-            display: "flex",
-            flexDirection: "column",
-            background: c.address?.exceeds_control || c.wash.flagged ? "#fef4e4" : "#eef7e1",
-            borderRadius: "14px",
-            padding: "14px 18px",
-          },
-          el(
-            "div",
-            { fontSize: "13px", color: c.address?.exceeds_control || c.wash.flagged ? "#8a4800" : "#2c5209", fontWeight: 600 },
-            c.address?.exceeds_control ? "LOOK-ALIKE ADDR" : c.wash.flagged ? "LEADER HOLDERS" : "ENUMERATION",
-          ),
+          { flexDirection: "column", gap: "6px" },
           el(
             "div",
             {
-              fontSize: "28px",
-              fontWeight: 700,
-              fontFamily: "JetBrains Mono",
-              color: c.address?.exceeds_control || c.wash.flagged ? "#8a4800" : "#2c5209",
+              fontFamily: "IBM Plex Mono",
+              fontSize: "88px",
+              fontWeight: 600,
+              lineHeight: 0.96,
+              letterSpacing: "-0.04em",
+              color: "#111814",
+              borderBottom: "5px solid #8dc63f",
+              paddingBottom: "6px",
+              alignSelf: "flex-start",
             },
-            c.address?.exceeds_control
-              ? `${c.address.similar_mints} match`
-              : c.wash.flagged && c.wash.leader_holders != null
-                ? `${c.wash.leader_holders} only`
-                : `${c.enumeration.pages} pages`,
+            countText,
+          ),
+          el(
+            "div",
+            { fontSize: "24px", fontWeight: 600, color: "#3b4841", marginTop: "4px" },
+            `tokens named ${ogSafe(wave.displayLabel)}`,
           ),
         ),
+        el(
+          "div",
+          {
+            flexDirection: "column",
+            flex: 1,
+            alignItems: "flex-end",
+            gap: "10px",
+            paddingBottom: "4px",
+          },
+          el(
+            "div",
+            {
+              fontFamily: "Newsreader",
+              fontSize: "29px",
+              fontWeight: 600,
+              lineHeight: 1.25,
+              textAlign: "right",
+              color: "#111814",
+            },
+            listingSentence(c.headline),
+          ),
+          c.address?.exceeds_control &&
+            el(
+              "div",
+              {
+                padding: "5px 14px",
+                borderRadius: "999px",
+                background: "#fef4e4",
+                border: "1px solid #f0cd94",
+                color: "#7d4000",
+                fontSize: "16px",
+                fontWeight: 600,
+              },
+              `${c.address.similar_mints} look-alike contract addresses`,
+            ),
+        ),
+      ),
+
+      // Mini Launch Histogram + Date Range Underneath
+      el(
+        "div",
+        { flexDirection: "column", gap: "6px" },
+        el(
+          "div",
+          {
+            alignItems: "flex-end",
+            gap: "8px",
+            height: "110px",
+            borderBottom: "1px solid #dfe4db",
+            paddingBottom: "4px",
+          },
+          ...counts.map((v, i) =>
+            el("div", {
+              flex: 1,
+              height: `${Math.max(8, Math.round((v / maxBin) * 100))}px`,
+              borderRadius: "5px 5px 2px 2px",
+              background: i === peakIdx ? "#11382b" : v > maxBin * 0.45 ? "#8dc63f" : "#dce3d8",
+            }),
+          ),
+        ),
+        el(
+          "div",
+          { justifyContent: "space-between", fontFamily: "IBM Plex Mono", fontSize: "14px", color: "#5b6961" },
+          el("div", {}, startDate),
+          el("div", { color: "#11382b", fontWeight: 600 }, `Peak: ${cur?.peak_hour ?? 0} launches in 1 hour`),
+          el("div", {}, endDate),
+        ),
+      ),
+
+      // Plain-English Fact Line
+      el(
+        "div",
+        { fontSize: "19px", fontWeight: 600, color: "#11382b" },
+        ogSafe(bottomFact),
       ),
     ),
 
     // Footer Attribution
     el(
       "div",
-      { display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "15px", color: "#5c6962" },
-      el("div", { fontFamily: "JetBrains Mono" }, `${c.enumeration.pages} search pages · ${c.counts.is_floor ? "Floor count" : "Exact count"}`),
-      el("div", { fontWeight: 600, color: "#11382b" }, "Data by CoinGecko API · GeckoTerminal"),
+      { alignItems: "center", justifyContent: "space-between", fontSize: "15px", color: "#5b6961" },
+      el("div", { fontFamily: "IBM Plex Mono" }, `${c.enumeration.pages} search pages · ${c.counts.is_floor ? "Minimum count" : "Full count"}`),
+      el("div", { fontWeight: 700, color: "#11382b" }, "Data by CoinGecko API · GeckoTerminal"),
     ),
   );
 
@@ -271,29 +280,27 @@ export async function renderTodayOgPng(pt: DailyPoint): Promise<Buffer> {
     {
       width: "1200px",
       height: "630px",
-      display: "flex",
       flexDirection: "column",
       justifyContent: "space-between",
       background: "#f5f6f2",
       padding: "44px 52px",
-      fontFamily: "Inter",
+      fontFamily: "IBM Plex Sans",
       color: "#111814",
     },
     el(
       "div",
-      { display: "flex", alignItems: "center", justifyContent: "space-between" },
+      { alignItems: "center", justifyContent: "space-between" },
       el(
         "div",
-        { display: "flex", alignItems: "center", gap: "14px" },
+        { alignItems: "center", gap: "14px" },
         el(
           "div",
           {
-            width: "44px",
-            height: "44px",
-            borderRadius: "12px",
+            width: "42px",
+            height: "42px",
+            borderRadius: "10px",
             background: "#11382b",
             color: "#8dc63f",
-            display: "flex",
             alignItems: "center",
             justifyContent: "center",
             fontSize: "24px",
@@ -301,60 +308,64 @@ export async function renderTodayOgPng(pt: DailyPoint): Promise<Buffer> {
           },
           "N",
         ),
-        el("div", { fontSize: "30px", fontWeight: 700, letterSpacing: "-0.03em" }, "Namesake"),
+        el("div", { fontFamily: "Newsreader", fontSize: "34px", fontWeight: 600 }, "Namesake"),
       ),
       el(
         "div",
-        { padding: "8px 16px", borderRadius: "999px", background: "#eef7e1", color: "#2c5209", fontSize: "16px", fontWeight: 600 },
-        `Live Solana Census · ${pt.date}`,
+        { padding: "8px 16px", borderRadius: "999px", background: "#eef7e1", color: "#274b07", fontSize: "16px", fontWeight: 600 },
+        `Solana Census · ${pt.date}`,
       ),
     ),
 
     el(
       "div",
-      { display: "flex", flexDirection: "column", gap: "12px" },
-      el("div", { fontSize: "44px", fontWeight: 700, letterSpacing: "-0.035em", lineHeight: 1.12 }, "Every Solana token sharing a trending ticker's exact name."),
+      { flexDirection: "column", gap: "12px" },
+      el(
+        "div",
+        { fontFamily: "Newsreader", fontSize: "48px", fontWeight: 600, lineHeight: 1.12 },
+        "When a Solana token trends, dozens with the same name launch around it.",
+      ),
       top &&
         el(
           "div",
-          { fontSize: "22px", color: "#4b5851" },
+          { fontSize: "22px", color: "#3b4841" },
           `Largest wave today: ${ogSafe(top.label)} (${top.n}${top.is_floor ? "+" : ""} same-name tokens)`,
         ),
     ),
 
     el(
       "div",
-      { display: "flex", gap: "18px" },
+      { gap: "16px" },
       el(
         "div",
-        { flex: 1, display: "flex", flexDirection: "column", background: "#11382b", color: "#fff", borderRadius: "18px", padding: "22px 24px" },
-        el("div", { fontSize: "14px", color: "rgba(255,255,255,0.72)", fontWeight: 600 }, "SWARM RATE"),
-        el("div", { fontSize: "48px", fontWeight: 700, fontFamily: "JetBrains Mono" }, fmtPct(pt.swarm_rate)),
+        { flex: 1, flexDirection: "column", background: "#11382b", color: "#fff", borderRadius: "16px", padding: "20px 22px" },
+        el("div", { fontSize: "46px", fontWeight: 600, fontFamily: "IBM Plex Mono" }, fmtPct(pt.swarm_rate)),
+        el("div", { fontSize: "15px", color: "rgba(255,255,255,0.82)", marginTop: "4px" }, "had 5+ same-name tokens"),
       ),
       el(
         "div",
-        { flex: 1, display: "flex", flexDirection: "column", background: "#ffffff", border: "1px solid #dfe5dc", borderRadius: "18px", padding: "22px 24px" },
-        el("div", { fontSize: "14px", color: "#7c8a82", fontWeight: 600 }, "MEDIAN WAVE"),
-        el("div", { fontSize: "48px", fontWeight: 700, fontFamily: "JetBrains Mono" }, String(pt.median_wave_size ?? "—")),
+        { flex: 1, flexDirection: "column", background: "#ffffff", border: "1px solid #dfe4db", borderRadius: "16px", padding: "20px 22px" },
+        el("div", { fontSize: "46px", fontWeight: 600, fontFamily: "IBM Plex Mono" }, fmtNum(pt.median_wave_size)),
+        el("div", { fontSize: "15px", color: "#3b4841", marginTop: "4px" }, "typical wave size"),
       ),
       el(
         "div",
-        { flex: 1, display: "flex", flexDirection: "column", background: "#ffffff", border: "1px solid #dfe5dc", borderRadius: "18px", padding: "22px 24px" },
-        el("div", { fontSize: "14px", color: "#7c8a82", fontWeight: 600 }, "UNLISTED VOL"),
-        el("div", { fontSize: "48px", fontWeight: 700, fontFamily: "JetBrains Mono" }, fmtPct(pt.unlisted_share, 1)),
+        { flex: 1, flexDirection: "column", background: "#ffffff", border: "1px solid #dfe4db", borderRadius: "16px", padding: "20px 22px" },
+        el("div", { fontSize: "46px", fontWeight: 600, fontFamily: "IBM Plex Mono" }, fmtPct(pt.unlisted_share, 1)),
+        el("div", { fontSize: "15px", color: "#3b4841", marginTop: "4px" }, "unlisted wave volume"),
       ),
       el(
         "div",
-        { flex: 1, display: "flex", flexDirection: "column", background: "#fef4e4", border: "1px solid #f5d5a3", borderRadius: "18px", padding: "22px 24px" },
-        el("div", { fontSize: "14px", color: "#8a4800", fontWeight: 600 }, "WASH LEADERS"),
-        el("div", { fontSize: "48px", fontWeight: 700, fontFamily: "JetBrains Mono", color: "#8a4800" }, fmtPct(pt.wash_leader_rate)),
+        { flex: 1, flexDirection: "column", background: "#ffffff", border: "1px solid #dfe4db", borderRadius: "16px", padding: "20px 22px" },
+        el("div", { fontSize: "46px", fontWeight: 600, fontFamily: "IBM Plex Mono", color: "#7d4000" }, fmtPct(pt.wash_leader_rate)),
+        el("div", { fontSize: "15px", color: "#3b4841", marginTop: "4px" }, "leader <=50 holders"),
       ),
     ),
 
     el(
       "div",
-      { display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "16px", color: "#5c6962" },
-      el("div", {}, "Anchored daily on Solana via SPL Memo"),
+      { alignItems: "center", justifyContent: "space-between", fontSize: "16px", color: "#5b6961" },
+      el("div", {}, "Daily census hashes anchored on Solana"),
       el("div", { fontWeight: 700, color: "#11382b" }, "Data by CoinGecko API · GeckoTerminal"),
     ),
   );

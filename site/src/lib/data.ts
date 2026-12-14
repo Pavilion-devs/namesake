@@ -3,6 +3,7 @@ import { join, resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
 import type { DailyPoint } from "../../../engine/aggregate.js";
 import type { NameCensus } from "../../../engine/census.js";
+import type { QueryStat } from "../../../engine/enumerate.js";
 import type { Snapshot } from "../../../engine/snapshot.js";
 import type { DailyThread } from "../../../engine/thread.js";
 import { isDisplaySafe, maskUnsafeText } from "../../../engine/redact.js";
@@ -73,9 +74,16 @@ export interface LookupEntry {
   isFloor: boolean;
   peakHour: number | null;
   listingState: string | null;
-  washFlagged: boolean;
+  listedMint: string | null;
+  listedLaunchedAt: string | null;
+  trendingMint: string | null;
+  trendingRank: number | null;
+  leaderRank: number | null;
+  leaderHolders: number | null;
+  lowHolderLeader: boolean;
   hasLookalike: boolean;
-  mints: string[];
+  /** Compact tuples: [mint, launchRankInWave | null, isListed (0|1)] */
+  mintRanks: [string, number | null, 0 | 1][];
   date: string;
 }
 
@@ -87,15 +95,15 @@ function readJson<T>(p: string, fallback: T): T {
   return JSON.parse(readFileSync(p, "utf8")) as T;
 }
 
-export function safeName(n: Pick<NameCensus, "name" | "symbol" | "label" | "display_safe" | "display_label">): {
-  safe: boolean;
-  label: string;
-} {
-  const safe = n.display_safe !== false && isDisplaySafe(n.name, n.symbol, n.label);
-  return {
-    safe,
-    label: safe ? (n.display_label ?? n.label) : maskUnsafeText(n.label),
-  };
+export function ordinal(n: number): string {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`;
+}
+
+export function fmtNum(x: number | null | undefined): string {
+  if (x == null || !Number.isFinite(x)) return "—";
+  return Number.isInteger(x) ? x.toLocaleString("en-US") : x.toFixed(1);
 }
 
 export function fmtUsd(x: number): string {
@@ -117,8 +125,14 @@ export function fmtDateShort(iso: string): string {
   return `${d} ${months[m] ?? ""}`;
 }
 
+export function fmtMonthYear(iso: string): string {
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const m = parseInt(iso.slice(5, 7), 10) - 1;
+  return `${months[m] ?? ""} ${iso.slice(0, 4)}`;
+}
+
 export function fmtDateTime(iso: string): string {
-  return `${fmtDateShort(iso)} · ${iso.slice(11, 16)} UTC`;
+  return `${fmtDateShort(iso)}, ${iso.slice(11, 16)} UTC`;
 }
 
 export function shortMint(m: string): string {
@@ -126,17 +140,58 @@ export function shortMint(m: string): string {
   return `${m.slice(0, 4)}…${m.slice(-4)}`;
 }
 
+export function shortHash(h: string): string {
+  if (h.length <= 16) return h;
+  return `${h.slice(0, 8)}…${h.slice(-6)}`;
+}
+
+export function humanStopReason(queries: QueryStat[]): string {
+  const stops = new Set(queries.map((q) => q.stop));
+  if (stops.has("budget")) return "Search stopped early because the per-run credit cap was reached.";
+  if (stops.has("page_cap")) return "Search reached the 40-page cap, so more same-name tokens may exist.";
+  if (stops.has("error")) return "Search stopped early after an API error, so this count is a minimum.";
+  if (stops.has("no_new_same_name")) return "Search stopped when 2 pages in a row found no new same-name tokens.";
+  if (stops.has("empty_page")) return "Search reached the end of available GeckoTerminal results.";
+  return "Search completed.";
+}
+
+export function methodCaption(c: NameCensus): string {
+  const ov = c.enumeration.overlap.ratio;
+  if (!c.counts.is_floor && ov != null) {
+    return `${c.enumeration.pages} search pages read; ${Math.round(ov * 100)}% agreed with the hourly sweep, so this is a full count.`;
+  }
+  const ovPart = ov != null ? `; ${Math.round(ov * 100)}% agreed with the hourly sweep` : "";
+  return `${c.enumeration.pages} search pages read${ovPart}. Counts are a minimum (at least ${c.current?.n ?? 0}).`;
+}
+
+export function splitHeadlineCount(headline: string): { isFloor: boolean; count: string | null; rest: string } {
+  const m = headline.match(/^(≥)?(\d[\d,]*)(\s+[\s\S]*)$/);
+  if (!m) return { isFloor: false, count: null, rest: headline };
+  return { isFloor: Boolean(m[1]), count: m[2], rest: m[3] };
+}
+
 export function listingMeta(state: string): { label: string; short: string; tone: "lime" | "amber" | "neutral" } {
   switch (state) {
     case "listed-in-wave":
-      return { label: "CoinGecko listed in wave", short: "Listed", tone: "lime" };
+      return { label: "CoinGecko lists a token in this wave", short: "Listed in wave", tone: "lime" };
     case "listed-older-active":
-      return { label: "Older CoinGecko listing (active)", short: "Older listed", tone: "lime" };
+      return { label: "CoinGecko lists an older active token", short: "Older listing", tone: "lime" };
     case "listed-older-inactive":
-      return { label: "Unrelated older listing", short: "Older (inactive)", tone: "amber" };
+      return { label: "CoinGecko lists an unrelated older token", short: "Older (inactive)", tone: "neutral" };
     default:
-      return { label: "No CoinGecko listing", short: "Unlisted", tone: "neutral" };
+      return { label: "No token listed on CoinGecko", short: "Not listed", tone: "neutral" };
   }
+}
+
+export function safeName(n: Pick<NameCensus, "name" | "symbol" | "label" | "display_safe" | "display_label">): {
+  safe: boolean;
+  label: string;
+} {
+  const safe = n.display_safe !== false && isDisplaySafe(n.name, n.symbol, n.label);
+  return {
+    safe,
+    label: safe ? (n.display_label ?? n.label) : maskUnsafeText(n.label),
+  };
 }
 
 export function computeLivePoint(snap: Snapshot): DailyPoint {
@@ -196,7 +251,6 @@ function buildSiteData() {
     names: [],
   });
 
-  // Load every archived snapshot chronologically
   const censusRoot = join(DATA_DIR, "census");
   const allSnapshots: { date: string; hhmm: string; relPath: string; snap: Snapshot }[] = [];
   if (existsSync(censusRoot)) {
@@ -215,12 +269,10 @@ function buildSiteData() {
     }
   }
 
-  // Latest snapshot per date
   const byDate = new Map<string, Snapshot>();
   for (const s of allSnapshots) byDate.set(s.date, s.snap);
   const dates = [...byDate.keys()].sort().reverse();
 
-  // Track every unique slug across all archive snapshots (plus multi-day growth history!)
   const latestSlugs = new Set(latest.names.map((n) => n.slug));
   const waveMap = new Map<string, WaveRecord>();
   const historyMap = new Map<string, Map<string, { date: string; n: number; isFloor: boolean; peakHour: number }>>();
@@ -250,12 +302,10 @@ function buildSiteData() {
     rec.history = hm ? [...hm.values()].sort((a, b) => a.date.localeCompare(b.date)) : [];
   }
 
-  // Most recent safe lookalike wave across archive (e.g. MOONCAT)
   const lookalikeWaves = [...waveMap.values()]
     .filter((w) => w.displaySafe && w.census.address?.exceeds_control)
     .sort((a, b) => b.asOf.localeCompare(a.asOf));
 
-  // Index + live today preview
   const index = readJson<IndexFile>(join(DATA_DIR, "index.json"), { started: latest.run.at.slice(0, 10), daily: [] });
   const livePoint = computeLivePoint(latest);
   const dailySeries: (DailyPoint & { isLiveToday?: boolean })[] = [
@@ -263,7 +313,6 @@ function buildSiteData() {
     { ...livePoint, isLiveToday: !index.daily.some((d) => d.date === livePoint.date) },
   ].sort((a, b) => a.date.localeCompare(b.date));
 
-  // Anchors
   const anchorsDir = join(DATA_DIR, "anchors");
   const anchors: AnchorRecord[] = [];
   if (existsSync(anchorsDir)) {
@@ -273,7 +322,6 @@ function buildSiteData() {
     }
   }
 
-  // Threads
   const mediaDir = join(DATA_DIR, "media");
   const threads: DailyThread[] = [];
   if (existsSync(mediaDir)) {
@@ -287,7 +335,6 @@ function buildSiteData() {
     }
   }
 
-  // Rising swarms
   const risingRaw = readJson<RisingFile>(join(DATA_DIR, "rising.json"), { at: latest.run.at, window_hours: 6, min_group: 10, rising: [] });
   const risingSafe = risingRaw.rising
     .map((r) => {
@@ -296,43 +343,43 @@ function buildSiteData() {
       return { ...r, display_safe: safe, display_label: safe ? (r.display_label ?? lbl) : maskUnsafeText(lbl) };
     })
     .filter((r) => r.display_safe);
-  const risingHiddenCount = risingRaw.rising.length - risingSafe.length;
 
-  // Sweep stats (for lookup index & coverage badge)
   const sweepState = readJson<{ newest: string | null; covered: { from: string; to: string }[]; lastRun: string | null }>(
     join(DATA_DIR, "state", "sweep.json"),
     { newest: null, covered: [], lastRun: null },
   );
 
-  // Build compact client-side lookup index (all archived census waves + rising swarms + top sweep groups)
+  // Build rich mint-aware lookup index for front-door "paste a name or mint"
   const lookupEntries: LookupEntry[] = [];
   const seenKeys = new Set<string>();
   for (const w of [...waveMap.values()].sort((a, b) => (b.census.current?.n ?? 0) - (a.census.current?.n ?? 0))) {
     if (!w.displaySafe) continue;
-    const key = `${norm(w.census.name)}|${norm(w.census.symbol)}`;
+    const c = w.census;
+    const key = `${norm(c.name)}|${norm(c.symbol)}`;
     seenKeys.add(key);
     lookupEntries.push({
       kind: "census",
       slug: w.slug,
-      name: w.census.name,
-      symbol: w.census.symbol,
+      name: c.name,
+      symbol: c.symbol,
       label: w.displayLabel,
-      count: w.census.current?.n ?? w.census.counts.all_time,
-      isFloor: w.census.counts.is_floor,
-      peakHour: w.census.current?.peak_hour ?? null,
-      listingState: w.census.listing.state,
-      washFlagged: w.census.wash.flagged,
-      hasLookalike: Boolean(w.census.address?.exceeds_control),
-      mints: [
-        w.census.trending.mint,
-        w.census.current?.leader?.mint,
-        w.census.listing.mint,
-        ...(w.census.address?.groups.flatMap((g) => g.mints) ?? []),
-        ...w.census.mints.slice(0, 40).map((m) => m.mint),
-      ].filter((x, i, a): x is string => Boolean(x) && a.indexOf(x) === i),
+      count: c.current?.n ?? c.counts.all_time,
+      isFloor: c.counts.is_floor,
+      peakHour: c.current?.peak_hour ?? null,
+      listingState: c.listing.state,
+      listedMint: c.listing.mint,
+      listedLaunchedAt: c.listing.launched_at,
+      trendingMint: c.trending.mint,
+      trendingRank: c.current?.trending.rank ?? null,
+      leaderRank: c.current?.leader?.rank ?? null,
+      leaderHolders: c.wash.leader_holders,
+      lowHolderLeader: c.wash.flagged,
+      hasLookalike: Boolean(c.address?.exceeds_control),
+      mintRanks: c.mints.map((m) => [m.mint, m.rank, m.listed ? 1 : 0]),
       date: w.date,
     });
   }
+
   for (const r of risingSafe) {
     const key = `${norm(r.name)}|${norm(r.symbol)}`;
     if (seenKeys.has(key)) continue;
@@ -347,18 +394,23 @@ function buildSiteData() {
       isFloor: true,
       peakHour: r.per_hour_peak,
       listingState: null,
-      washFlagged: false,
+      listedMint: null,
+      listedLaunchedAt: null,
+      trendingMint: null,
+      trendingRank: null,
+      leaderRank: null,
+      leaderHolders: null,
+      lowHolderLeader: false,
       hasLookalike: false,
-      mints: [],
+      mintRanks: [],
       date: risingRaw.at.slice(0, 10),
     });
   }
 
-  // Group recent rolling sweep shards for broader mint & ticker coverage (≥3 tokens, top 350 groups)
   let sweepTotalMints = 0;
   const idxDir = join(DATA_DIR, "index");
   if (existsSync(idxDir)) {
-    const sweepGroups = new Map<string, { name: string; symbol: string; mints: string[]; latest: string }>();
+    const sweepGroups = new Map<string, { name: string; symbol: string; mints: { m: string; t: string }[]; latest: string }>();
     const mintSeen = new Set<string>();
     const idxDays = readdirSync(idxDir, { withFileTypes: true })
       .filter((d) => d.isDirectory() && /^\d{4}-\d{2}-\d{2}$/.test(d.name))
@@ -376,7 +428,7 @@ function buildSiteData() {
           const k = `${norm(e.n)}|${norm(e.s)}`;
           let g = sweepGroups.get(k);
           if (!g) sweepGroups.set(k, (g = { name: e.n, symbol: e.s, mints: [], latest: e.t }));
-          g.mints.push(e.m);
+          g.mints.push({ m: e.m, t: e.t });
           if (e.t > g.latest) g.latest = e.t;
         }
       }
@@ -387,6 +439,7 @@ function buildSiteData() {
       .sort((a, b) => b[1].mints.length - a[1].mints.length)
       .slice(0, 350);
     for (const [, g] of extra) {
+      const sorted = [...g.mints].sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
       const lbl = g.name.trim().toLowerCase() === g.symbol.trim().toLowerCase() ? g.name.trim() : `${g.name.trim()} ($${g.symbol.trim()})`;
       lookupEntries.push({
         kind: "sweep",
@@ -394,13 +447,19 @@ function buildSiteData() {
         name: g.name,
         symbol: g.symbol,
         label: lbl,
-        count: g.mints.length,
+        count: sorted.length,
         isFloor: true,
         peakHour: null,
         listingState: null,
-        washFlagged: false,
+        listedMint: null,
+        listedLaunchedAt: null,
+        trendingMint: null,
+        trendingRank: null,
+        leaderRank: null,
+        leaderHolders: null,
+        lowHolderLeader: false,
         hasLookalike: false,
-        mints: g.mints.slice(0, 20),
+        mintRanks: sorted.slice(0, 40).map((x, idx) => [x.m, idx + 1, 0]),
         date: g.latest.slice(0, 10),
       });
     }
@@ -421,7 +480,6 @@ function buildSiteData() {
     threads,
     risingRaw,
     risingSafe,
-    risingHiddenCount,
     sweepState,
     sweepTotalMints,
     lookupEntries,
