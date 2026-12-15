@@ -1,6 +1,7 @@
 # Namesake
 
 **Live site:** **https://namesake-sol.vercel.app**  
+**Demo video (1:47):** **https://x.com/usetoluva/status/2132965392717107480**  
 **Track:** Analytics, Data & Media — *Long Tail: a CoinGecko API Hackathon on Solana* (all work started 12 Dec 2026)
 
 **Namesake counts every Solana token that shares a trending token's exact name.** Every 6 hours it takes a census across trending Solana tokens, cross-checks against an hourly sweep of every new Solana pool, reads Token-2022/Metaplex metadata from Solana mainnet, and anchors each day's archive SHA-256 hash on Solana mainnet-beta via SPL Memo.
