@@ -161,18 +161,39 @@ const data = getSiteData();
         const expectedMemo = `namesake:v1:${a.date}:sha256:${computedRoot}`;
         const rootOk = computedRoot === a.root;
 
-        const rpcUrl = a.cluster === "devnet" ? "https://api.devnet.solana.com" : "https://api.mainnet-beta.solana.com";
-        const rpcRes = await fetch(rpcUrl, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            jsonrpc: "2.0",
-            id: 1,
-            method: "getTransaction",
-            params: [a.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0 }],
-          }),
-        });
-        const rpcJson = await rpcRes.json();
+        const rpcUrls =
+          a.cluster === "devnet"
+            ? ["https://api.devnet.solana.com"]
+            : ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"];
+        let rpcJson: any = null;
+        let lastErr = "no RPC response";
+        for (const rpcUrl of rpcUrls) {
+          try {
+            const rpcRes = await fetch(rpcUrl, {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({
+                jsonrpc: "2.0",
+                id: 1,
+                method: "getTransaction",
+                params: [a.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0 }],
+              }),
+            });
+            if (!rpcRes.ok) {
+              lastErr = `HTTP ${rpcRes.status}`;
+              continue;
+            }
+            const parsed = await rpcRes.json();
+            if (parsed?.result) {
+              rpcJson = parsed;
+              break;
+            }
+            lastErr = parsed?.error?.message ?? "transaction not found";
+          } catch (e) {
+            lastErr = (e as Error).message;
+          }
+        }
+        if (!rpcJson?.result) throw new Error(lastErr);
         const ixs = rpcJson?.result?.transaction?.message?.instructions || [];
         const memoIx = ixs.find((ix: any) => ix.programId === MEMO_PROGRAM);
         const onChainMemo: string | null = memoIx?.parsed ?? null;

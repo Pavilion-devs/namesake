@@ -93,20 +93,69 @@
      "is_floor": true
     }
    ]
+  },
+  {
+   "date": "2026-12-14",
+   "runs": 1,
+   "names_tracked": 28,
+   "older_swarmed_count": 18,
+   "swarm_rate": 0.821,
+   "median_wave_size": 49.5,
+   "trending_not_first_rate": 0.455,
+   "first_not_winner_rate": 0.917,
+   "first_not_winner_no_wash_rate": 0.846,
+   "median_leader_rank": 24,
+   "wash_leader_rate": 0.423,
+   "wash_leader_volume_share": 0.24,
+   "unlisted_share": 0.989,
+   "lookalike_rate": 0,
+   "no_listed_rate": 0.885,
+   "biggest": [
+    {
+     "slug": "twostrangers-two",
+     "label": "TwoStrangers ($TWO)",
+     "n": 506,
+     "is_floor": false
+    },
+    {
+     "slug": "claudeligula-calypso",
+     "label": "Claudeligula ($CALYPSO)",
+     "n": 480,
+     "is_floor": true
+    },
+    {
+     "slug": "justice-for-poppy-poppy",
+     "label": "Justice For Poppy ($Poppy)",
+     "n": 474,
+     "is_floor": true
+    },
+    {
+     "slug": "heartbeat-beat",
+     "label": "Heartbeat ($BEAT)",
+     "n": 390,
+     "is_floor": true
+    },
+    {
+     "slug": "laura-sats-laura",
+     "label": "Laura Sats ($LAURA)",
+     "n": 162,
+     "is_floor": true
+    }
+   ]
   }
  ],
  "weekly": {
-  "days": 2,
+  "days": 3,
   "this_week": {
-   "swarm_rate": 0.901,
-   "median_wave_size": 52.5,
-   "trending_not_first_rate": 0.5,
-   "first_not_winner_rate": 0.903,
-   "first_not_winner_no_wash_rate": 0.857,
-   "wash_leader_rate": 0.448,
-   "unlisted_share": 0.992,
-   "lookalike_rate": 0.02,
-   "no_listed_rate": 0.74
+   "swarm_rate": 0.874,
+   "median_wave_size": 51.5,
+   "trending_not_first_rate": 0.478,
+   "first_not_winner_rate": 0.908,
+   "first_not_winner_no_wash_rate": 0.851,
+   "wash_leader_rate": 0.436,
+   "unlisted_share": 0.991,
+   "lookalike_rate": 0.013,
+   "no_listed_rate": 0.788
   },
   "last_week": null
  }

@@ -1,0 +1,36 @@
+--- 1/5 ---
+Solana Namesake Census (2026-12-14):
+
+506 tokens named TwoStrangers ($TWO) launched on Solana since 8 Dec. CoinGecko lists one of them: the 11th to launch. 30 launched within a single hour.
+
+Search pages read: 37 · agreement with the hourly sweep: 97%. Volume is as reported and may include wash trading.
+
+--- 2/5 ---
+Across 28 fresh trending Solana names on 2026-12-14:
+• 82% had ≥5 same-name tokens (median wave: 49.5)
+• 46% of trending tokens were NOT the 1st to launch
+• 85% of non-flagged volume leaders launched >1st
+• 42% had a ≤50-holder token leading reported volume (24% of wave vol)
+
+--- 3/5 ---
+Look-alike address scan (2026-12-14): 0% of waves (≥5 tokens) exceeded the random-launch control sample.
+
+--- 4/5 ---
+Listing gap on 2026-12-14:
+• 89% of fresh waves had no CoinGecko-listed mint in the wave
+• 99% of reported wave volume sat in unlisted tokens
+
+Largest waves:
+1. TwoStrangers ($TWO): 506
+2. Claudeligula ($CALYPSO): ≥480
+3. Justice For Poppy ($Poppy): ≥474
+
+--- 5/5 ---
+Every count is a floor with search depth and hourly-sweep overlap published.
+
+Full census: https://github.com/Pavilion-devs/namesake
+Anchored on Solana: https://solscan.io/tx/5kFjHeFKw5XzcMPttL2SaWnVHf7Qm22ZzmDG8KQA7Xk7RCdiLkYay3T2xruwhq1DSModY8G8cKRNMWiTuC2g8oan
+
+Data by CoinGecko API · On-chain data provided by GeckoTerminal
+
+X intent: https://x.com/intent/tweet?text=Solana%20Namesake%20Census%20(2026-12-14)%3A%0A%0A506%20tokens%20named%20TwoStrangers%20(%24TWO)%20launched%20on%20Solana%20since%208%20Dec.%20CoinGecko%20lists%20one%20of%20them%3A%20the%2011th%20to%20launch.%2030%20launched%20within%20a%20single%20hour.%0A%0ASearch%20pages%20read%3A%2037%20%C2%B7%20agreement%20with%20the%20hourly%20sweep%3A%2097%25.%20Volume%20is%20as%20reported%20and%20may%20include%20wash%20trading.

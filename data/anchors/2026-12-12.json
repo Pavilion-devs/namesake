@@ -1,8 +1,8 @@
 {
  "date": "2026-12-12",
- "cluster": "devnet",
- "signer": "9Ush6FJafUm13LovVePYyxyySAu8W18SCaPtKrznCzy9",
- "signature": "4RV7fafHZmCDvKVi3R1ieGPe6UmLFpQqfeoEvmUV22NZcYnZrzh9Q21Z9JFzeAFQD7bTUcMoo34E2SyuqtSZZVHM",
+ "cluster": "mainnet-beta",
+ "signer": "Fs439HvqH9t5K8P6wPxb5T5VWbW4ApcqugTy1q1o5Ge",
+ "signature": "5wuzhH4b3iurRh9qnWMPQph82ZiSb45g7CwW52HyQcUWhgBFi2pGsyx56tGCEvjGrwTbSYcKde2H2So7nn7C9vYT",
  "memo": "namesake:v1:2026-12-12:sha256:d302bbb6f9903d2bd93b3f67739f8c4831069daec62868c2edee8aa0be9320aa",
  "root": "d302bbb6f9903d2bd93b3f67739f8c4831069daec62868c2edee8aa0be9320aa",
  "bundle": {
@@ -13,6 +13,6 @@
    "data/census/2026-12-12/1408.json": "ce7ec118ef3afeafa7ccd90221a57c7a4f63446ad8f0dbf7776cb19b22b68776"
   }
  },
- "explorer": "https://solscan.io/tx/4RV7fafHZmCDvKVi3R1ieGPe6UmLFpQqfeoEvmUV22NZcYnZrzh9Q21Z9JFzeAFQD7bTUcMoo34E2SyuqtSZZVHM?cluster=devnet",
- "anchored_at": "2026-12-12T14:49:12Z"
+ "explorer": "https://solscan.io/tx/5wuzhH4b3iurRh9qnWMPQph82ZiSb45g7CwW52HyQcUWhgBFi2pGsyx56tGCEvjGrwTbSYcKde2H2So7nn7C9vYT",
+ "anchored_at": "2026-12-15T05:23:18Z"
 }
