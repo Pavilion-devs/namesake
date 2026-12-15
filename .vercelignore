@@ -1,0 +1,18 @@
+# never upload secrets or local working files from CLI deploys
+.env
+.env.*
+!.env.example
+*.keypair.json
+keys/
+ideation/
+research_notes/
+reports/
+scratch/
+day0/raw/
+logs/
+.claude/
+ui-fix-list.md
+node_modules/
+site/node_modules/
+site/dist/
+site/.astro/

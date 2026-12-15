@@ -27,8 +27,8 @@ Largest waves:
 --- 5/5 ---
 Every count is a floor with search depth and hourly-sweep overlap published.
 
-Full census: https://github.com/Pavilion-devs/namesake
-Anchored on Solana: https://solscan.io/tx/4RV7fafHZmCDvKVi3R1ieGPe6UmLFpQqfeoEvmUV22NZcYnZrzh9Q21Z9JFzeAFQD7bTUcMoo34E2SyuqtSZZVHM?cluster=devnet
+Full census: https://namesake-sol.vercel.app
+Anchored on Solana: https://solscan.io/tx/5wuzhH4b3iurRh9qnWMPQph82ZiSb45g7CwW52HyQcUWhgBFi2pGsyx56tGCEvjGrwTbSYcKde2H2So7nn7C9vYT
 
 Data by CoinGecko API · On-chain data provided by GeckoTerminal
 

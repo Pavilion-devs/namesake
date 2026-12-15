@@ -1,14 +1,14 @@
 {
  "date": "2026-12-12",
- "generated_at": "2026-12-13T17:13:50Z",
+ "generated_at": "2026-12-15T18:38:07Z",
  "attribution": "Data by CoinGecko API · On-chain data provided by GeckoTerminal",
  "tweets": [
   "Solana Namesake Census (2026-12-12):\n\n296 tokens named MOONCAT launched on Solana since 6 Dec. The only MOONCAT listed on CoinGecko is an older token from Jun 2025 with little trading. 88 launched within a single hour.\n\nSearch pages read: 34 · agreement with the hourly sweep: 100%. Volume is as reported and may include wash trading.",
   "Across 27 fresh trending Solana names on 2026-12-12:\n• 93% had ≥5 same-name tokens (median wave: 57)\n• 88% of waves saw a later launch lead reported volume (median rank: 20)",
   "Address-similarity signal in MOONCAT:\n4 tokens share 4Hn2…xP7a; 13 in all match another wave mint (0 in a same-size sample of unrelated launches).",
   "Listing gap on 2026-12-12:\n• 72% of fresh waves had no CoinGecko-listed mint in the wave\n• 99% of reported wave volume sat in unlisted tokens\n\nLargest waves:\n1. Jimmy Rustles ($JIMMY): ≥392\n2. TwoStrangers ($TWO): ≥365\n3. Quantum Pepe ($QEPE): ≥334",
-  "Every count is a floor with search depth and hourly-sweep overlap published.\n\nFull census: https://github.com/Pavilion-devs/namesake\nAnchored on Solana: https://solscan.io/tx/4RV7fafHZmCDvKVi3R1ieGPe6UmLFpQqfeoEvmUV22NZcYnZrzh9Q21Z9JFzeAFQD7bTUcMoo34E2SyuqtSZZVHM?cluster=devnet\n\nData by CoinGecko API · On-chain data provided by GeckoTerminal"
+  "Every count is a floor with search depth and hourly-sweep overlap published.\n\nFull census: https://namesake-sol.vercel.app\nAnchored on Solana: https://solscan.io/tx/5wuzhH4b3iurRh9qnWMPQph82ZiSb45g7CwW52HyQcUWhgBFi2pGsyx56tGCEvjGrwTbSYcKde2H2So7nn7C9vYT\n\nData by CoinGecko API · On-chain data provided by GeckoTerminal"
  ],
  "x_intent_url": "https://x.com/intent/tweet?text=Solana%20Namesake%20Census%20(2026-12-12)%3A%0A%0A296%20tokens%20named%20MOONCAT%20launched%20on%20Solana%20since%206%20Dec.%20The%20only%20MOONCAT%20listed%20on%20CoinGecko%20is%20an%20older%20token%20from%20Jun%202025%20with%20little%20trading.%2088%20launched%20within%20a%20single%20hour.%0A%0ASearch%20pages%20read%3A%2034%20%C2%B7%20agreement%20with%20the%20hourly%20sweep%3A%20100%25.%20Volume%20is%20as%20reported%20and%20may%20include%20wash%20trading.",
- "anchor_explorer": "https://solscan.io/tx/4RV7fafHZmCDvKVi3R1ieGPe6UmLFpQqfeoEvmUV22NZcYnZrzh9Q21Z9JFzeAFQD7bTUcMoo34E2SyuqtSZZVHM?cluster=devnet"
+ "anchor_explorer": "https://solscan.io/tx/5wuzhH4b3iurRh9qnWMPQph82ZiSb45g7CwW52HyQcUWhgBFi2pGsyx56tGCEvjGrwTbSYcKde2H2So7nn7C9vYT"
 }

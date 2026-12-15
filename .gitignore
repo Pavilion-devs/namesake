@@ -22,3 +22,4 @@ logs/
 ui-fix-list.md
 
 .DS_Store
+.vercel

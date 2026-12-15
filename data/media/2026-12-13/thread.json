@@ -1,14 +1,14 @@
 {
  "date": "2026-12-13",
- "generated_at": "2026-12-14T14:57:55Z",
+ "generated_at": "2026-12-15T18:38:07Z",
  "attribution": "Data by CoinGecko API · On-chain data provided by GeckoTerminal",
  "tweets": [
   "Solana Namesake Census (2026-12-13):\n\n≥474 tokens named Justice For Poppy ($Poppy) launched on Solana since 7 Dec. CoinGecko lists one of them: the 2nd to launch. 161 launched within a single hour.\n\nCounts are floors. Search pages read: 38 · agreement with the hourly sweep: 100%. Volume is as reported and may include wash trading.",
   "Across 32 fresh trending Solana names on 2026-12-13:\n• 88% had ≥5 same-name tokens (median wave: 48)\n• 50% of trending tokens were NOT the 1st to launch\n• 86% of non-flagged volume leaders launched >1st\n• 45% had a ≤50-holder token leading reported volume (31% of wave vol)",
   "Forming right now in the hourly new-pool sweep (before trending):\n• DERPCAT ($DERP): 69 launches (54/hr peak)\n• christmas ($WISH): 64 launches (57/hr peak)\n• HDG: 57 launches (30/hr peak)",
   "Listing gap on 2026-12-13:\n• 76% of fresh waves had no CoinGecko-listed mint in the wave\n• 99% of reported wave volume sat in unlisted tokens\n\nLargest waves:\n1. Justice For Poppy ($Poppy): ≥474\n2. Claudeligula ($CALYPSO): ≥471\n3. TwoStrangers ($TWO): 459",
-  "Every count is a floor with search depth and hourly-sweep overlap published.\n\nFull census: https://github.com/Pavilion-devs/namesake\nAnchored on Solana: https://solscan.io/tx/sxa6XFbhpVnBEed3vyUYYBcKXRhFRbAJEXfUvaM4fG5k44KcjS8b6nneptvNUvBgSXXxUH6QbpffQYSJdadbrGM?cluster=devnet\n\nData by CoinGecko API · On-chain data provided by GeckoTerminal"
+  "Every count is a floor with search depth and hourly-sweep overlap published.\n\nFull census: https://namesake-sol.vercel.app\nAnchored on Solana: https://solscan.io/tx/2s7ntyjBRYDm2bGhZdZ7yMhuiYbHBZBwDQKqf7UTJavS5pteNxYtKjugM6UtW5naSm4cDHVAd1Ukr4tTaeb9jaFg\n\nData by CoinGecko API · On-chain data provided by GeckoTerminal"
  ],
  "x_intent_url": "https://x.com/intent/tweet?text=Solana%20Namesake%20Census%20(2026-12-13)%3A%0A%0A%E2%89%A5474%20tokens%20named%20Justice%20For%20Poppy%20(%24Poppy)%20launched%20on%20Solana%20since%207%20Dec.%20CoinGecko%20lists%20one%20of%20them%3A%20the%202nd%20to%20launch.%20161%20launched%20within%20a%20single%20hour.%0A%0ACounts%20are%20floors.%20Search%20pages%20read%3A%2038%20%C2%B7%20agreement%20with%20the%20hourly%20sweep%3A%20100%25.%20Volume%20is%20as%20reported%20and%20may%20include%20wash%20trading.",
- "anchor_explorer": "https://solscan.io/tx/sxa6XFbhpVnBEed3vyUYYBcKXRhFRbAJEXfUvaM4fG5k44KcjS8b6nneptvNUvBgSXXxUH6QbpffQYSJdadbrGM?cluster=devnet"
+ "anchor_explorer": "https://solscan.io/tx/2s7ntyjBRYDm2bGhZdZ7yMhuiYbHBZBwDQKqf7UTJavS5pteNxYtKjugM6UtW5naSm4cDHVAd1Ukr4tTaeb9jaFg"
 }

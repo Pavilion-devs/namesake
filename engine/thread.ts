@@ -30,7 +30,7 @@ export function buildDailyThread(
   names: NameCensus[],
   opts: { siteUrl?: string; anchorExplorer?: string | null; risingTop?: { display_label: string; display_safe: boolean; count: number; per_hour_peak: number }[] } = {},
 ): DailyThread {
-  const siteUrl = (opts.siteUrl ?? process.env.NAMESAKE_SITE_URL ?? "https://github.com/Pavilion-devs/namesake").replace(/\/$/, "");
+  const siteUrl = (opts.siteUrl ?? process.env.NAMESAKE_SITE_URL ?? "https://namesake-sol.vercel.app").replace(/\/$/, "");
   const safeFresh = names.filter(
     (n) => !n.trending.established && n.current && n.display_safe !== false && isDisplaySafe(n.name, n.symbol, n.label),
   );
