@@ -1,0 +1,49 @@
+{
+ "date": "2026-12-15",
+ "runs": 2,
+ "names_tracked": 31,
+ "older_swarmed_count": 17,
+ "swarm_rate": 0.806,
+ "median_wave_size": 97,
+ "trending_not_first_rate": 0.727,
+ "first_not_winner_rate": 0.84,
+ "first_not_winner_no_wash_rate": 0.733,
+ "median_leader_rank": 18,
+ "wash_leader_rate": 0.4,
+ "wash_leader_volume_share": 0.287,
+ "unlisted_share": 0.983,
+ "lookalike_rate": 0,
+ "no_listed_rate": 0.8,
+ "biggest": [
+  {
+   "slug": "twostrangers-two",
+   "label": "TwoStrangers ($TWO)",
+   "n": 616,
+   "is_floor": true
+  },
+  {
+   "slug": "claudeligula-calypso",
+   "label": "Claudeligula ($CALYPSO)",
+   "n": 491,
+   "is_floor": false
+  },
+  {
+   "slug": "weights-sol-weights",
+   "label": "weights.sol ($WEIGHTS)",
+   "n": 257,
+   "is_floor": true
+  },
+  {
+   "slug": "laura-sats-laura",
+   "label": "Laura Sats ($LAURA)",
+   "n": 219,
+   "is_floor": true
+  },
+  {
+   "slug": "ordilink",
+   "label": "OrdiLink",
+   "n": 197,
+   "is_floor": false
+  }
+ ]
+}

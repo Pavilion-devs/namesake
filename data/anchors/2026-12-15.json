@@ -1,0 +1,19 @@
+{
+ "date": "2026-12-15",
+ "cluster": "mainnet-beta",
+ "signer": "Fs439HvqH9t5K8P6wPxb5T5VWbW4ApcqugTy1q1o5Ge",
+ "signature": "rji68NYy6DMUpzC9qmRaYSdgZYhXHLL6qJ8x1D3SzpHH6MmyGc8V7bSpg4ytC5J2G78sh7r7kyg8aeuVdrjs8ge",
+ "memo": "namesake:v1:2026-12-15:sha256:c8d9833ae33a2703c268fbe0e88ed30a9f3dc326edb10acb9d1dff2df362f6c8",
+ "root": "c8d9833ae33a2703c268fbe0e88ed30a9f3dc326edb10acb9d1dff2df362f6c8",
+ "bundle": {
+  "v": 1,
+  "date": "2026-12-15",
+  "files": {
+   "data/daily/2026-12-15.json": "18d75c34ea6eb63911dfbf3062ce63941d67970b409b1dee53e1ed924568cb15",
+   "data/census/2026-12-15/0525.json": "dd34893896e17833a815e7467d648931e4cdd0dca3314756fa1d9cc28fb51139",
+   "data/census/2026-12-15/1011.json": "124256bf5b5669de56a2bb7b3a13e6b8e6be843e0596c18752d81f99d18f8520"
+  }
+ },
+ "explorer": "https://solscan.io/tx/rji68NYy6DMUpzC9qmRaYSdgZYhXHLL6qJ8x1D3SzpHH6MmyGc8V7bSpg4ytC5J2G78sh7r7kyg8aeuVdrjs8ge",
+ "anchored_at": "2026-12-16T11:56:55Z"
+}
