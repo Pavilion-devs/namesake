@@ -1,297 +1,77 @@
 {
- "at": "2026-12-17T03:16:19Z",
+ "at": "2026-12-17T10:58:34Z",
  "window_hours": 6,
  "min_group": 10,
  "rising": [
+  {
+   "name": "NUT",
+   "symbol": "winner",
+   "display_safe": true,
+   "display_label": "NUT ($winner)",
+   "count": 223,
+   "first": "2026-12-17T07:59:47.000Z",
+   "last": "2026-12-17T10:00:35.000Z",
+   "per_hour_peak": 156
+  },
+  {
+   "name": "BagsBack",
+   "symbol": "BAGSBACK",
+   "display_safe": true,
+   "display_label": "BagsBack",
+   "count": 115,
+   "first": "2026-12-17T07:05:17.000Z",
+   "last": "2026-12-17T08:12:22.000Z",
+   "per_hour_peak": 100
+  },
+  {
+   "name": "chartup",
+   "symbol": "chartup",
+   "display_safe": true,
+   "display_label": "chartup",
+   "count": 83,
+   "first": "2026-12-17T06:32:36.000Z",
+   "last": "2026-12-17T10:42:36.000Z",
+   "per_hour_peak": 40
+  },
+  {
+   "name": "Bitflower🌻",
+   "symbol": "BTF",
+   "display_safe": true,
+   "display_label": "Bitflower🌻 ($BTF)",
+   "count": 77,
+   "first": "2026-12-17T07:18:40.000Z",
+   "last": "2026-12-17T09:54:27.000Z",
+   "per_hour_peak": 55
+  },
+  {
+   "name": "Gucci Rick",
+   "symbol": "RICK",
+   "display_safe": true,
+   "display_label": "Gucci Rick ($RICK)",
+   "count": 76,
+   "first": "2026-12-17T06:40:29.000Z",
+   "last": "2026-12-17T10:22:38.000Z",
+   "per_hour_peak": 68
+  },
   {
    "name": "launchoor mayhem",
    "symbol": "mayhm",
    "display_safe": true,
    "display_label": "launchoor mayhem ($mayhm)",
-   "count": 105,
-   "first": "2026-12-16T22:41:18.000Z",
-   "last": "2026-12-17T02:33:11.000Z",
-   "per_hour_peak": 59
-  },
-  {
-   "name": "lazy dur",
-   "symbol": "LZY DUR",
-   "display_safe": true,
-   "display_label": "lazy dur ($LZY DUR)",
-   "count": 87,
-   "first": "2026-12-16T21:37:33.000Z",
-   "last": "2026-12-17T02:56:58.000Z",
-   "per_hour_peak": 30
-  },
-  {
-   "name": "beer",
-   "symbol": "beer",
-   "display_safe": true,
-   "display_label": "beer",
-   "count": 81,
-   "first": "2026-12-16T21:39:31.000Z",
-   "last": "2026-12-17T03:08:49.000Z",
-   "per_hour_peak": 42
-  },
-  {
-   "name": "pepe",
-   "symbol": "pepe",
-   "display_safe": true,
-   "display_label": "pepe",
-   "count": 81,
-   "first": "2026-12-16T21:50:18.000Z",
-   "last": "2026-12-17T02:35:17.000Z",
-   "per_hour_peak": 68
-  },
-  {
-   "name": "AURACOIN",
-   "symbol": "$AURA",
-   "display_safe": true,
-   "display_label": "AURACOIN ($$AURA)",
-   "count": 70,
-   "first": "2026-12-16T21:28:56.000Z",
-   "last": "2026-12-17T03:04:10.000Z",
-   "per_hour_peak": 31
-  },
-  {
-   "name": "buzz cut",
-   "symbol": "buzz",
-   "display_safe": true,
-   "display_label": "buzz cut ($buzz)",
-   "count": 66,
-   "first": "2026-12-16T22:17:15.000Z",
-   "last": "2026-12-16T22:39:40.000Z",
+   "count": 75,
+   "first": "2026-12-17T08:51:06.000Z",
+   "last": "2026-12-17T10:02:46.000Z",
    "per_hour_peak": 66
   },
   {
-   "name": "CALLOUTS ARE RIGGED",
-   "symbol": "RIGGED",
+   "name": "Souvenir Toy Drive",
+   "symbol": "TOYS",
    "display_safe": true,
-   "display_label": "CALLOUTS ARE RIGGED ($RIGGED)",
-   "count": 62,
-   "first": "2026-12-16T21:56:54.000Z",
-   "last": "2026-12-16T22:50:28.000Z",
-   "per_hour_peak": 62
-  },
-  {
-   "name": "Doomed Rocket",
-   "symbol": "DOOROC",
-   "display_safe": true,
-   "display_label": "Doomed Rocket ($DOOROC)",
-   "count": 59,
-   "first": "2026-12-16T21:17:29.000Z",
-   "last": "2026-12-17T02:22:05.000Z",
-   "per_hour_peak": 28
-  },
-  {
-   "name": "purple",
-   "symbol": "pruple",
-   "display_safe": true,
-   "display_label": "purple ($pruple)",
-   "count": 57,
-   "first": "2026-12-16T21:17:46.000Z",
-   "last": "2026-12-17T03:03:37.000Z",
-   "per_hour_peak": 27
-  },
-  {
-   "name": "green cat",
-   "symbol": "GrenCAT",
-   "display_safe": true,
-   "display_label": "green cat ($GrenCAT)",
-   "count": 53,
-   "first": "2026-12-16T21:37:08.000Z",
-   "last": "2026-12-17T03:07:31.000Z",
-   "per_hour_peak": 20
-  },
-  {
-   "name": "LMAO",
-   "symbol": "LMAO",
-   "display_safe": true,
-   "display_label": "LMAO",
-   "count": 53,
-   "first": "2026-12-16T21:17:35.000Z",
-   "last": "2026-12-17T03:00:33.000Z",
-   "per_hour_peak": 17
-  },
-  {
-   "name": "BROK",
-   "symbol": "BROK",
-   "display_safe": true,
-   "display_label": "BROK",
-   "count": 52,
-   "first": "2026-12-16T21:26:18.000Z",
-   "last": "2026-12-17T03:07:40.000Z",
-   "per_hour_peak": 21
-  },
-  {
-   "name": "CATECOIN",
-   "symbol": "$CAT",
-   "display_safe": true,
-   "display_label": "CATECOIN ($$CAT)",
-   "count": 51,
-   "first": "2026-12-16T21:17:02.000Z",
-   "last": "2026-12-17T02:57:46.000Z",
-   "per_hour_peak": 17
-  },
-  {
-   "name": "ULTRAPAID",
-   "symbol": "ULTRA",
-   "display_safe": true,
-   "display_label": "ULTRAPAID ($ULTRA)",
-   "count": 51,
-   "first": "2026-12-16T21:25:18.000Z",
-   "last": "2026-12-17T02:36:06.000Z",
-   "per_hour_peak": 23
-  },
-  {
-   "name": "Jarhead",
-   "symbol": "JARHEAD",
-   "display_safe": true,
-   "display_label": "Jarhead",
-   "count": 51,
-   "first": "2026-12-17T00:20:44.000Z",
-   "last": "2026-12-17T02:28:12.000Z",
-   "per_hour_peak": 48
-  },
-  {
-   "name": "uinhim",
-   "symbol": "uinhim",
-   "display_safe": true,
-   "display_label": "uinhim",
-   "count": 50,
-   "first": "2026-12-16T21:21:36.000Z",
-   "last": "2026-12-17T01:54:59.000Z",
-   "per_hour_peak": 22
-  },
-  {
-   "name": "DOGE PAID",
-   "symbol": "DOGE PAID",
-   "display_safe": true,
-   "display_label": "DOGE PAID",
-   "count": 50,
-   "first": "2026-12-16T21:24:13.000Z",
-   "last": "2026-12-17T03:06:51.000Z",
-   "per_hour_peak": 17
-  },
-  {
-   "name": "STENKS",
-   "symbol": "STENKS",
-   "display_safe": true,
-   "display_label": "STENKS",
-   "count": 49,
-   "first": "2026-12-16T21:22:36.000Z",
-   "last": "2026-12-17T03:03:33.000Z",
-   "per_hour_peak": 17
-  },
-  {
-   "name": "🐸 Moon Frog",
-   "symbol": "$MFRG",
-   "display_safe": true,
-   "display_label": "🐸 Moon Frog ($$MFRG)",
-   "count": 49,
-   "first": "2026-12-16T21:25:30.000Z",
-   "last": "2026-12-17T03:10:32.000Z",
-   "per_hour_peak": 17
-  },
-  {
-   "name": "BetOnBlack",
-   "symbol": "BetOnBlak",
-   "display_safe": true,
-   "display_label": "BetOnBlack ($BetOnBlak)",
-   "count": 49,
-   "first": "2026-12-16T21:24:10.000Z",
-   "last": "2026-12-17T03:00:10.000Z",
-   "per_hour_peak": 24
-  },
-  {
-   "name": "Dog Think",
-   "symbol": "Dog Think",
-   "display_safe": true,
-   "display_label": "Dog Think",
-   "count": 47,
-   "first": "2026-12-16T21:23:18.000Z",
-   "last": "2026-12-17T03:07:18.000Z",
-   "per_hour_peak": 18
-  },
-  {
-   "name": "MONEYY",
-   "symbol": "MONY",
-   "display_safe": true,
-   "display_label": "MONEYY ($MONY)",
-   "count": 46,
-   "first": "2026-12-16T21:17:48.000Z",
-   "last": "2026-12-17T03:10:25.000Z",
-   "per_hour_peak": 16
-  },
-  {
-   "name": "whalecoin",
-   "symbol": "whale",
-   "display_safe": true,
-   "display_label": "whalecoin ($whale)",
-   "count": 46,
-   "first": "2026-12-16T22:33:23.000Z",
-   "last": "2026-12-17T02:03:25.000Z",
-   "per_hour_peak": 39
-  },
-  {
-   "name": "Screaming Vandal",
-   "symbol": "SCRVAN",
-   "display_safe": true,
-   "display_label": "Screaming Vandal ($SCRVAN)",
+   "display_label": "Souvenir Toy Drive ($TOYS)",
    "count": 45,
-   "first": "2026-12-16T21:19:15.000Z",
-   "last": "2026-12-17T03:05:04.000Z",
+   "first": "2026-12-17T06:35:37.000Z",
+   "last": "2026-12-17T10:52:28.000Z",
    "per_hour_peak": 14
-  },
-  {
-   "name": "FreakHouse",
-   "symbol": "FHC",
-   "display_safe": true,
-   "display_label": "FreakHouse ($FHC)",
-   "count": 44,
-   "first": "2026-12-16T21:24:35.000Z",
-   "last": "2026-12-17T02:35:51.000Z",
-   "per_hour_peak": 25
-  },
-  {
-   "name": "Loneliness",
-   "symbol": "Lone",
-   "display_safe": true,
-   "display_label": "Loneliness ($Lone)",
-   "count": 44,
-   "first": "2026-12-16T21:17:05.000Z",
-   "last": "2026-12-17T02:33:25.000Z",
-   "per_hour_peak": 21
-  },
-  {
-   "name": "$CHIMPSHOT",
-   "symbol": "CHIMP",
-   "display_safe": true,
-   "display_label": "$CHIMPSHOT ($CHIMP)",
-   "count": 44,
-   "first": "2026-12-16T21:29:27.000Z",
-   "last": "2026-12-17T03:04:22.000Z",
-   "per_hour_peak": 14
-  },
-  {
-   "name": "Freaky ah",
-   "symbol": "kittylick",
-   "display_safe": true,
-   "display_label": "Freaky ah ($kittylick)",
-   "count": 43,
-   "first": "2026-12-16T21:17:26.000Z",
-   "last": "2026-12-17T03:08:10.000Z",
-   "per_hour_peak": 14
-  },
-  {
-   "name": "DERPCAT",
-   "symbol": "DERP",
-   "display_safe": true,
-   "display_label": "DERPCAT ($DERP)",
-   "count": 42,
-   "first": "2026-12-16T21:27:53.000Z",
-   "last": "2026-12-17T02:40:26.000Z",
-   "per_hour_peak": 21
   },
   {
    "name": "DOOBIE",
@@ -299,209 +79,429 @@
    "display_safe": true,
    "display_label": "DOOBIE ($DOOB)",
    "count": 42,
-   "first": "2026-12-16T21:26:06.000Z",
-   "last": "2026-12-17T02:43:16.000Z",
-   "per_hour_peak": 22
+   "first": "2026-12-17T06:42:44.000Z",
+   "last": "2026-12-17T10:46:06.000Z",
+   "per_hour_peak": 30
   },
   {
-   "name": "MoonGoat",
-   "symbol": "MGOAT",
+   "name": "The riot",
+   "symbol": "Riot",
    "display_safe": true,
-   "display_label": "MoonGoat ($MGOAT)",
-   "count": 41,
-   "first": "2026-12-16T21:17:57.000Z",
-   "last": "2026-12-17T03:09:17.000Z",
-   "per_hour_peak": 15
+   "display_label": "The riot ($Riot)",
+   "count": 42,
+   "first": "2026-12-17T08:11:09.000Z",
+   "last": "2026-12-17T09:35:35.000Z",
+   "per_hour_peak": 32
   },
   {
-   "name": "🐈‍⬛ Fomo Cat 🐈‍⬛",
-   "symbol": "FOMOCAT",
+   "name": "Fkyou",
+   "symbol": "Fkyou",
    "display_safe": true,
-   "display_label": "🐈‍⬛ Fomo Cat 🐈‍⬛ ($FOMOCAT)",
-   "count": 41,
-   "first": "2026-12-16T21:39:02.000Z",
-   "last": "2026-12-17T03:05:51.000Z",
-   "per_hour_peak": 17
-  },
-  {
-   "name": "Alien Shiba Inux",
-   "symbol": "INUX",
-   "display_safe": true,
-   "display_label": "Alien Shiba Inux ($INUX)",
-   "count": 41,
-   "first": "2026-12-16T21:19:17.000Z",
-   "last": "2026-12-17T03:01:27.000Z",
-   "per_hour_peak": 18
-  },
-  {
-   "name": "Chaotic Rocket",
-   "symbol": "CHAROC",
-   "display_safe": true,
-   "display_label": "Chaotic Rocket ($CHAROC)",
+   "display_label": "Fkyou",
    "count": 40,
-   "first": "2026-12-16T21:26:09.000Z",
-   "last": "2026-12-17T03:09:59.000Z",
-   "per_hour_peak": 21
+   "first": "2026-12-17T09:40:07.000Z",
+   "last": "2026-12-17T10:28:33.000Z",
+   "per_hour_peak": 40
   },
   {
-   "name": "🍌 BANANA WIZARD",
-   "symbol": "$BWIZ",
+   "name": "Anime Inu",
+   "symbol": "AI",
    "display_safe": true,
-   "display_label": "🍌 BANANA WIZARD ($$BWIZ)",
-   "count": 39,
-   "first": "2026-12-16T21:25:23.000Z",
-   "last": "2026-12-17T03:06:14.000Z",
-   "per_hour_peak": 16
+   "display_label": "Anime Inu ($AI)",
+   "count": 40,
+   "first": "2026-12-17T07:46:42.000Z",
+   "last": "2026-12-17T10:05:57.000Z",
+   "per_hour_peak": 34
   },
   {
-   "name": "Pablito",
-   "symbol": "PABLITO",
+   "name": "DOGE PAID",
+   "symbol": "DOGE PAID",
    "display_safe": true,
-   "display_label": "Pablito",
-   "count": 39,
-   "first": "2026-12-17T00:41:51.000Z",
-   "last": "2026-12-17T03:07:32.000Z",
-   "per_hour_peak": 36
-  },
-  {
-   "name": "BITBUX",
-   "symbol": "BITBUX",
-   "display_safe": true,
-   "display_label": "BITBUX",
+   "display_label": "DOGE PAID",
    "count": 38,
-   "first": "2026-12-16T22:40:28.000Z",
-   "last": "2026-12-17T00:44:18.000Z",
-   "per_hour_peak": 37
-  },
-  {
-   "name": "JUMP COIN",
-   "symbol": "JUMP",
-   "display_safe": true,
-   "display_label": "JUMP COIN ($JUMP)",
-   "count": 38,
-   "first": "2026-12-16T21:18:08.000Z",
-   "last": "2026-12-17T02:35:29.000Z",
-   "per_hour_peak": 14
-  },
-  {
-   "name": "wind",
-   "symbol": "wind",
-   "display_safe": true,
-   "display_label": "wind",
-   "count": 38,
-   "first": "2026-12-16T21:25:15.000Z",
-   "last": "2026-12-17T03:04:45.000Z",
-   "per_hour_peak": 14
-  },
-  {
-   "name": "DICE",
-   "symbol": "DICE",
-   "display_safe": true,
-   "display_label": "DICE",
-   "count": 38,
-   "first": "2026-12-16T21:29:19.000Z",
-   "last": "2026-12-17T03:06:25.000Z",
-   "per_hour_peak": 18
-  },
-  {
-   "name": "trench life",
-   "symbol": "trench",
-   "display_safe": true,
-   "display_label": "trench life ($trench)",
-   "count": 37,
-   "first": "2026-12-16T21:19:52.000Z",
-   "last": "2026-12-17T02:52:46.000Z",
-   "per_hour_peak": 13
-  },
-  {
-   "name": "unknownobject",
-   "symbol": "unknownobject",
-   "display_safe": true,
-   "display_label": "unknownobject",
-   "count": 37,
-   "first": "2026-12-16T21:28:06.000Z",
-   "last": "2026-12-17T00:55:02.000Z",
+   "first": "2026-12-17T06:33:47.000Z",
+   "last": "2026-12-17T10:50:48.000Z",
    "per_hour_peak": 28
-  },
-  {
-   "name": "ORBIT",
-   "symbol": "ORBIT",
-   "display_safe": true,
-   "display_label": "ORBIT",
-   "count": 37,
-   "first": "2026-12-17T00:39:11.000Z",
-   "last": "2026-12-17T02:12:30.000Z",
-   "per_hour_peak": 36
-  },
-  {
-   "name": "Doomed Yeti",
-   "symbol": "DOOYET",
-   "display_safe": true,
-   "display_label": "Doomed Yeti ($DOOYET)",
-   "count": 36,
-   "first": "2026-12-16T21:18:09.000Z",
-   "last": "2026-12-17T03:01:35.000Z",
-   "per_hour_peak": 13
-  },
-  {
-   "name": "song coin",
-   "symbol": "song",
-   "display_safe": true,
-   "display_label": "song coin ($song)",
-   "count": 36,
-   "first": "2026-12-16T21:18:58.000Z",
-   "last": "2026-12-17T03:00:52.000Z",
-   "per_hour_peak": 13
   },
   {
    "name": "USMS",
    "symbol": "USMS",
    "display_safe": true,
    "display_label": "USMS",
-   "count": 36,
-   "first": "2026-12-16T21:16:26.000Z",
-   "last": "2026-12-17T02:27:44.000Z",
+   "count": 37,
+   "first": "2026-12-17T06:43:00.000Z",
+   "last": "2026-12-17T10:51:56.000Z",
+   "per_hour_peak": 22
+  },
+  {
+   "name": "34percent",
+   "symbol": "34%",
+   "display_safe": true,
+   "display_label": "34percent ($34%)",
+   "count": 33,
+   "first": "2026-12-17T08:25:39.000Z",
+   "last": "2026-12-17T10:53:28.000Z",
+   "per_hour_peak": 28
+  },
+  {
+   "name": "Mandem in disguise",
+   "symbol": "MANDEM",
+   "display_safe": true,
+   "display_label": "Mandem in disguise ($MANDEM)",
+   "count": 32,
+   "first": "2026-12-17T07:12:50.000Z",
+   "last": "2026-12-17T09:44:22.000Z",
+   "per_hour_peak": 23
+  },
+  {
+   "name": "Savage Piranha",
+   "symbol": "SAVPIR",
+   "display_safe": true,
+   "display_label": "Savage Piranha ($SAVPIR)",
+   "count": 31,
+   "first": "2026-12-17T06:55:19.000Z",
+   "last": "2026-12-17T10:51:59.000Z",
+   "per_hour_peak": 20
+  },
+  {
+   "name": "Anthropic Inu",
+   "symbol": "AI",
+   "display_safe": true,
+   "display_label": "Anthropic Inu ($AI)",
+   "count": 28,
+   "first": "2026-12-17T07:57:34.000Z",
+   "last": "2026-12-17T10:50:27.000Z",
+   "per_hour_peak": 19
+  },
+  {
+   "name": "Screaming Vandal",
+   "symbol": "SCRVAN",
+   "display_safe": true,
+   "display_label": "Screaming Vandal ($SCRVAN)",
+   "count": 28,
+   "first": "2026-12-17T06:50:00.000Z",
+   "last": "2026-12-17T10:48:14.000Z",
+   "per_hour_peak": 12
+  },
+  {
+   "name": "We The People",
+   "symbol": "WEE",
+   "display_safe": true,
+   "display_label": "We The People ($WEE)",
+   "count": 28,
+   "first": "2026-12-17T07:45:28.000Z",
+   "last": "2026-12-17T08:52:43.000Z",
+   "per_hour_peak": 27
+  },
+  {
+   "name": "chair",
+   "symbol": "ch",
+   "display_safe": true,
+   "display_label": "chair ($ch)",
+   "count": 27,
+   "first": "2026-12-17T06:45:30.000Z",
+   "last": "2026-12-17T10:28:08.000Z",
    "per_hour_peak": 16
+  },
+  {
+   "name": "Suits",
+   "symbol": "SOOTS",
+   "display_safe": true,
+   "display_label": "Suits ($SOOTS)",
+   "count": 27,
+   "first": "2026-12-17T06:47:26.000Z",
+   "last": "2026-12-17T10:18:44.000Z",
+   "per_hour_peak": 17
   },
   {
    "name": "goku coin",
    "symbol": "sol",
    "display_safe": true,
    "display_label": "goku coin ($sol)",
-   "count": 35,
-   "first": "2026-12-16T21:22:32.000Z",
-   "last": "2026-12-17T02:49:01.000Z",
+   "count": 26,
+   "first": "2026-12-17T06:49:23.000Z",
+   "last": "2026-12-17T10:52:24.000Z",
    "per_hour_peak": 14
   },
   {
-   "name": "formation",
-   "symbol": "formation",
+   "name": "green energy rocket",
+   "symbol": "rocket",
    "display_safe": true,
-   "display_label": "formation",
-   "count": 35,
-   "first": "2026-12-17T01:16:29.000Z",
-   "last": "2026-12-17T02:29:36.000Z",
-   "per_hour_peak": 31
+   "display_label": "green energy rocket ($rocket)",
+   "count": 26,
+   "first": "2026-12-17T08:01:44.000Z",
+   "last": "2026-12-17T09:19:34.000Z",
+   "per_hour_peak": 22
   },
   {
-   "name": "Joyride",
-   "symbol": "Joyride",
+   "name": "CATECOIN",
+   "symbol": "$CAT",
    "display_safe": true,
-   "display_label": "Joyride",
-   "count": 35,
-   "first": "2026-12-17T01:04:33.000Z",
-   "last": "2026-12-17T02:02:14.000Z",
-   "per_hour_peak": 35
+   "display_label": "CATECOIN ($$CAT)",
+   "count": 25,
+   "first": "2026-12-17T06:37:25.000Z",
+   "last": "2026-12-17T10:53:22.000Z",
+   "per_hour_peak": 13
+  },
+  {
+   "name": "CDAP",
+   "symbol": "CAP",
+   "display_safe": true,
+   "display_label": "CDAP ($CAP)",
+   "count": 25,
+   "first": "2026-12-17T08:14:25.000Z",
+   "last": "2026-12-17T09:15:22.000Z",
+   "per_hour_peak": 24
+  },
+  {
+   "name": "uinhim",
+   "symbol": "uinhim",
+   "display_safe": true,
+   "display_label": "uinhim",
+   "count": 24,
+   "first": "2026-12-17T06:39:15.000Z",
+   "last": "2026-12-17T10:38:55.000Z",
+   "per_hour_peak": 10
+  },
+  {
+   "name": "TwoStrangers",
+   "symbol": "TWO",
+   "display_safe": true,
+   "display_label": "TwoStrangers ($TWO)",
+   "count": 23,
+   "first": "2026-12-17T08:33:30.000Z",
+   "last": "2026-12-17T10:52:02.000Z",
+   "per_hour_peak": 21
+  },
+  {
+   "name": "HANS",
+   "symbol": "HANS",
+   "display_safe": true,
+   "display_label": "HANS",
+   "count": 23,
+   "first": "2026-12-17T06:35:10.000Z",
+   "last": "2026-12-17T10:49:30.000Z",
+   "per_hour_peak": 12
+  },
+  {
+   "name": "ScamCoin",
+   "symbol": "SC",
+   "display_safe": true,
+   "display_label": "ScamCoin ($SC)",
+   "count": 23,
+   "first": "2026-12-17T07:06:15.000Z",
+   "last": "2026-12-17T10:48:53.000Z",
+   "per_hour_peak": 13
+  },
+  {
+   "name": "1nu",
+   "symbol": "1nu",
+   "display_safe": true,
+   "display_label": "1nu",
+   "count": 23,
+   "first": "2026-12-17T06:55:53.000Z",
+   "last": "2026-12-17T08:36:07.000Z",
+   "per_hour_peak": 22
+  },
+  {
+   "name": "Pixel Rainbow",
+   "symbol": "PIXEL",
+   "display_safe": true,
+   "display_label": "Pixel Rainbow ($PIXEL)",
+   "count": 23,
+   "first": "2026-12-17T06:40:13.000Z",
+   "last": "2026-12-17T08:04:07.000Z",
+   "per_hour_peak": 17
+  },
+  {
+   "name": "wind",
+   "symbol": "wind",
+   "display_safe": true,
+   "display_label": "wind",
+   "count": 22,
+   "first": "2026-12-17T06:56:04.000Z",
+   "last": "2026-12-17T10:48:52.000Z",
+   "per_hour_peak": 11
+  },
+  {
+   "name": "attention",
+   "symbol": "att",
+   "display_safe": true,
+   "display_label": "attention ($att)",
+   "count": 22,
+   "first": "2026-12-17T06:52:59.000Z",
+   "last": "2026-12-17T10:48:39.000Z",
+   "per_hour_peak": 9
+  },
+  {
+   "name": "Freaky ah",
+   "symbol": "kittylick",
+   "display_safe": true,
+   "display_label": "Freaky ah ($kittylick)",
+   "count": 22,
+   "first": "2026-12-17T06:49:33.000Z",
+   "last": "2026-12-17T10:44:37.000Z",
+   "per_hour_peak": 7
+  },
+  {
+   "name": "The Toad Cat",
+   "symbol": "TOAD",
+   "display_safe": true,
+   "display_label": "The Toad Cat ($TOAD)",
+   "count": 22,
+   "first": "2026-12-17T06:51:57.000Z",
+   "last": "2026-12-17T10:13:37.000Z",
+   "per_hour_peak": 11
+  },
+  {
+   "name": "Megan Fox",
+   "symbol": "Fox",
+   "display_safe": true,
+   "display_label": "Megan Fox ($Fox)",
+   "count": 21,
+   "first": "2026-12-17T06:58:55.000Z",
+   "last": "2026-12-17T10:53:07.000Z",
+   "per_hour_peak": 8
   },
   {
    "name": "SATINU",
    "symbol": "SATINU",
    "display_safe": true,
    "display_label": "SATINU",
-   "count": 34,
-   "first": "2026-12-16T21:21:01.000Z",
-   "last": "2026-12-17T02:44:01.000Z",
-   "per_hour_peak": 14
+   "count": 21,
+   "first": "2026-12-17T06:36:25.000Z",
+   "last": "2026-12-17T10:51:21.000Z",
+   "per_hour_peak": 10
+  },
+  {
+   "name": "Dog Think",
+   "symbol": "Dog Think",
+   "display_safe": true,
+   "display_label": "Dog Think",
+   "count": 21,
+   "first": "2026-12-17T06:51:31.000Z",
+   "last": "2026-12-17T10:50:30.000Z",
+   "per_hour_peak": 11
+  },
+  {
+   "name": "AURACOIN",
+   "symbol": "$AURA",
+   "display_safe": true,
+   "display_label": "AURACOIN ($$AURA)",
+   "count": 21,
+   "first": "2026-12-17T06:32:32.000Z",
+   "last": "2026-12-17T10:15:14.000Z",
+   "per_hour_peak": 9
+  },
+  {
+   "name": "Noob",
+   "symbol": "Noob",
+   "display_safe": true,
+   "display_label": "Noob",
+   "count": 21,
+   "first": "2026-12-17T08:46:57.000Z",
+   "last": "2026-12-17T09:39:33.000Z",
+   "per_hour_peak": 21
+  },
+  {
+   "name": "Bitcoin Pepe",
+   "symbol": "BITPE",
+   "display_safe": true,
+   "display_label": "Bitcoin Pepe ($BITPE)",
+   "count": 20,
+   "first": "2026-12-17T09:37:52.000Z",
+   "last": "2026-12-17T10:53:18.000Z",
+   "per_hour_peak": 16
+  },
+  {
+   "name": "Soljack",
+   "symbol": "$SLJK",
+   "display_safe": true,
+   "display_label": "Soljack ($$SLJK)",
+   "count": 20,
+   "first": "2026-12-17T07:48:24.000Z",
+   "last": "2026-12-17T10:52:46.000Z",
+   "per_hour_peak": 11
+  },
+  {
+   "name": "trench life",
+   "symbol": "trench",
+   "display_safe": true,
+   "display_label": "trench life ($trench)",
+   "count": 20,
+   "first": "2026-12-17T06:42:14.000Z",
+   "last": "2026-12-17T10:50:11.000Z",
+   "per_hour_peak": 9
+  },
+  {
+   "name": "Anonymouse",
+   "symbol": "mouse",
+   "display_safe": true,
+   "display_label": "Anonymouse ($mouse)",
+   "count": 20,
+   "first": "2026-12-17T10:11:50.000Z",
+   "last": "2026-12-17T10:49:28.000Z",
+   "per_hour_peak": 20
+  },
+  {
+   "name": "Two Hearts",
+   "symbol": "2HEARTS",
+   "display_safe": true,
+   "display_label": "Two Hearts ($2HEARTS)",
+   "count": 20,
+   "first": "2026-12-17T06:56:41.000Z",
+   "last": "2026-12-17T09:53:03.000Z",
+   "per_hour_peak": 12
+  },
+  {
+   "name": "Ni Hao Trump",
+   "symbol": "NITRUMP",
+   "display_safe": true,
+   "display_label": "Ni Hao Trump ($NITRUMP)",
+   "count": 20,
+   "first": "2026-12-17T07:05:14.000Z",
+   "last": "2026-12-17T07:10:54.000Z",
+   "per_hour_peak": 20
+  },
+  {
+   "name": "MemeCoins",
+   "symbol": "MEMECOINS",
+   "display_safe": true,
+   "display_label": "MemeCoins",
+   "count": 20,
+   "first": "2026-12-17T07:05:53.000Z",
+   "last": "2026-12-17T07:10:50.000Z",
+   "per_hour_peak": 20
+  },
+  {
+   "name": "🐈‍⬛ Fomo Cat 🐈‍⬛",
+   "symbol": "FOMOCAT",
+   "display_safe": true,
+   "display_label": "🐈‍⬛ Fomo Cat 🐈‍⬛ ($FOMOCAT)",
+   "count": 19,
+   "first": "2026-12-17T06:36:01.000Z",
+   "last": "2026-12-17T10:52:19.000Z",
+   "per_hour_peak": 10
+  },
+  {
+   "name": "DeadManRolln",
+   "symbol": "DMR",
+   "display_safe": true,
+   "display_label": "DeadManRolln ($DMR)",
+   "count": 19,
+   "first": "2026-12-17T06:36:36.000Z",
+   "last": "2026-12-17T09:53:24.000Z",
+   "per_hour_peak": 9
+  },
+  {
+   "name": "Le Nemo Chonk",
+   "symbol": "NOVANEMO",
+   "display_safe": true,
+   "display_label": "Le Nemo Chonk ($NOVANEMO)",
+   "count": 19,
+   "first": "2026-12-17T09:16:26.000Z",
+   "last": "2026-12-17T09:26:43.000Z",
+   "per_hour_peak": 19
   }
  ]
 }
