@@ -1,0 +1,49 @@
+{
+ "date": "2026-12-18",
+ "runs": 3,
+ "names_tracked": 42,
+ "older_swarmed_count": 27,
+ "swarm_rate": 0.881,
+ "median_wave_size": 67,
+ "trending_not_first_rate": 0.613,
+ "first_not_winner_rate": 0.763,
+ "first_not_winner_no_wash_rate": 0.679,
+ "median_leader_rank": 18,
+ "wash_leader_rate": 0.256,
+ "wash_leader_volume_share": 0.229,
+ "unlisted_share": 0.981,
+ "lookalike_rate": 0,
+ "no_listed_rate": 0.846,
+ "biggest": [
+  {
+   "slug": "twostrangers-two",
+   "label": "TwoStrangers ($TWO)",
+   "n": 513,
+   "is_floor": false
+  },
+  {
+   "slug": "claudeligula-calypso",
+   "label": "Claudeligula ($CALYPSO)",
+   "n": 388,
+   "is_floor": false
+  },
+  {
+   "slug": "brok",
+   "label": "Brok",
+   "n": 344,
+   "is_floor": true
+  },
+  {
+   "slug": "deadmanrolln-dmr",
+   "label": "DeadManRolln ($DMR)",
+   "n": 253,
+   "is_floor": false
+  },
+  {
+   "slug": "ollie",
+   "label": "Ollie",
+   "n": 250,
+   "is_floor": false
+  }
+ ]
+}
