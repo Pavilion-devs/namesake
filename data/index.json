@@ -338,21 +338,80 @@
      "is_floor": false
     }
    ]
+  },
+  {
+   "date": "2026-12-19",
+   "runs": 3,
+   "names_tracked": 46,
+   "older_swarmed_count": 31,
+   "swarm_rate": 0.913,
+   "median_wave_size": 75,
+   "trending_not_first_rate": 0.556,
+   "first_not_winner_rate": 0.81,
+   "first_not_winner_no_wash_rate": 0.742,
+   "median_leader_rank": 11,
+   "wash_leader_rate": 0.25,
+   "wash_leader_volume_share": 0.359,
+   "unlisted_share": 0.996,
+   "lookalike_rate": 0,
+   "no_listed_rate": 0.864,
+   "biggest": [
+    {
+     "slug": "twostrangers-two",
+     "label": "TwoStrangers ($TWO)",
+     "n": 530,
+     "is_floor": false
+    },
+    {
+     "slug": "claudeligula-calypso",
+     "label": "Claudeligula ($CALYPSO)",
+     "n": 349,
+     "is_floor": true
+    },
+    {
+     "slug": "deadmanrolln-dmr",
+     "label": "DeadManRolln ($DMR)",
+     "n": 313,
+     "is_floor": false
+    },
+    {
+     "slug": "effective-optimism-e-opt",
+     "label": "effective optimism ($e/opt)",
+     "n": 257,
+     "is_floor": false
+    },
+    {
+     "slug": "laura-sats-laura",
+     "label": "Laura Sats ($LAURA)",
+     "n": 241,
+     "is_floor": true
+    }
+   ]
   }
  ],
  "weekly": {
   "days": 7,
   "this_week": {
-   "swarm_rate": 0.861,
-   "median_wave_size": 63.214,
-   "trending_not_first_rate": 0.604,
-   "first_not_winner_rate": 0.834,
+   "swarm_rate": 0.86,
+   "median_wave_size": 65.786,
+   "trending_not_first_rate": 0.597,
+   "first_not_winner_rate": 0.824,
    "first_not_winner_no_wash_rate": 0.739,
-   "wash_leader_rate": 0.344,
-   "unlisted_share": 0.985,
-   "lookalike_rate": 0.006,
-   "no_listed_rate": 0.797
+   "wash_leader_rate": 0.331,
+   "unlisted_share": 0.986,
+   "lookalike_rate": 0,
+   "no_listed_rate": 0.817
   },
-  "last_week": null
+  "last_week": {
+   "swarm_rate": 0.926,
+   "median_wave_size": 57,
+   "trending_not_first_rate": null,
+   "first_not_winner_rate": 0.88,
+   "first_not_winner_no_wash_rate": null,
+   "wash_leader_rate": null,
+   "unlisted_share": 0.991,
+   "lookalike_rate": 0.04,
+   "no_listed_rate": 0.72
+  }
  }
 }
