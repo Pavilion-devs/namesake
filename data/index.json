@@ -387,31 +387,80 @@
      "is_floor": true
     }
    ]
+  },
+  {
+   "date": "2026-12-20",
+   "runs": 3,
+   "names_tracked": 38,
+   "older_swarmed_count": 33,
+   "swarm_rate": 0.947,
+   "median_wave_size": 77,
+   "trending_not_first_rate": 0.563,
+   "first_not_winner_rate": 0.829,
+   "first_not_winner_no_wash_rate": 0.739,
+   "median_leader_rank": 28,
+   "wash_leader_rate": 0.324,
+   "wash_leader_volume_share": 0.253,
+   "unlisted_share": 0.971,
+   "lookalike_rate": 0,
+   "no_listed_rate": 0.757,
+   "biggest": [
+    {
+     "slug": "twostrangers-two",
+     "label": "TwoStrangers ($TWO)",
+     "n": 481,
+     "is_floor": false
+    },
+    {
+     "slug": "deadmanrolln-dmr",
+     "label": "DeadManRolln ($DMR)",
+     "n": 325,
+     "is_floor": false
+    },
+    {
+     "slug": "instar",
+     "label": "Instar",
+     "n": 275,
+     "is_floor": false
+    },
+    {
+     "slug": "effective-optimism-e-opt",
+     "label": "effective optimism ($e/opt)",
+     "n": 264,
+     "is_floor": false
+    },
+    {
+     "slug": "skynet",
+     "label": "Skynet",
+     "n": 253,
+     "is_floor": false
+    }
+   ]
   }
  ],
  "weekly": {
   "days": 7,
   "this_week": {
-   "swarm_rate": 0.86,
-   "median_wave_size": 65.786,
-   "trending_not_first_rate": 0.597,
-   "first_not_winner_rate": 0.824,
-   "first_not_winner_no_wash_rate": 0.739,
-   "wash_leader_rate": 0.331,
-   "unlisted_share": 0.986,
+   "swarm_rate": 0.87,
+   "median_wave_size": 69.929,
+   "trending_not_first_rate": 0.606,
+   "first_not_winner_rate": 0.81,
+   "first_not_winner_no_wash_rate": 0.722,
+   "wash_leader_rate": 0.313,
+   "unlisted_share": 0.983,
    "lookalike_rate": 0,
    "no_listed_rate": 0.817
   },
   "last_week": {
-   "swarm_rate": 0.926,
-   "median_wave_size": 57,
-   "trending_not_first_rate": null,
-   "first_not_winner_rate": 0.88,
-   "first_not_winner_no_wash_rate": null,
-   "wash_leader_rate": null,
-   "unlisted_share": 0.991,
-   "lookalike_rate": 0.04,
-   "no_listed_rate": 0.72
+   "swarm_rate": 0.901,
+   "median_wave_size": 52.5,
+   "trending_not_first_rate": 0.5,
+   "first_not_winner_rate": 0.903,
+   "first_not_winner_no_wash_rate": 0.857,
+   "wash_leader_rate": 0.448,
+   "unlisted_share": 0.992,
+   "lookalike_rate": 0.02,
+   "no_listed_rate": 0.74
   }
  }
 }
