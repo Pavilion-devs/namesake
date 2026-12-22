@@ -1,0 +1,49 @@
+{
+ "date": "2026-12-21",
+ "runs": 2,
+ "names_tracked": 39,
+ "older_swarmed_count": 27,
+ "swarm_rate": 0.923,
+ "median_wave_size": 97,
+ "trending_not_first_rate": 0.485,
+ "first_not_winner_rate": 0.757,
+ "first_not_winner_no_wash_rate": 0.64,
+ "median_leader_rank": 24,
+ "wash_leader_rate": 0.316,
+ "wash_leader_volume_share": 0.215,
+ "unlisted_share": 0.974,
+ "lookalike_rate": 0,
+ "no_listed_rate": 0.789,
+ "biggest": [
+  {
+   "slug": "twostrangers-two",
+   "label": "TwoStrangers ($TWO)",
+   "n": 400,
+   "is_floor": false
+  },
+  {
+   "slug": "instar",
+   "label": "Instar",
+   "n": 347,
+   "is_floor": false
+  },
+  {
+   "slug": "deadmanrolln-dmr",
+   "label": "DeadManRolln ($DMR)",
+   "n": 326,
+   "is_floor": false
+  },
+  {
+   "slug": "effective-optimism-e-opt",
+   "label": "effective optimism ($e/opt)",
+   "n": 282,
+   "is_floor": false
+  },
+  {
+   "slug": "skynet",
+   "label": "Skynet",
+   "n": 261,
+   "is_floor": false
+  }
+ ]
+}
