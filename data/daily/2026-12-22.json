@@ -1,0 +1,49 @@
+{
+ "date": "2026-12-22",
+ "runs": 3,
+ "names_tracked": 45,
+ "older_swarmed_count": 34,
+ "swarm_rate": 0.911,
+ "median_wave_size": 62,
+ "trending_not_first_rate": 0.371,
+ "first_not_winner_rate": 0.605,
+ "first_not_winner_no_wash_rate": 0.553,
+ "median_leader_rank": 3,
+ "wash_leader_rate": 0.116,
+ "wash_leader_volume_share": 0.083,
+ "unlisted_share": 0.987,
+ "lookalike_rate": 0,
+ "no_listed_rate": 0.837,
+ "biggest": [
+  {
+   "slug": "twostrangers-two",
+   "label": "TwoStrangers ($TWO)",
+   "n": 555,
+   "is_floor": true
+  },
+  {
+   "slug": "the-last-polar-bear-grinch",
+   "label": "The Last Polar Bear ($Grinch)",
+   "n": 383,
+   "is_floor": false
+  },
+  {
+   "slug": "instar",
+   "label": "Instar",
+   "n": 358,
+   "is_floor": false
+  },
+  {
+   "slug": "solana-classic-solc",
+   "label": "Solana Classic ($SOLC)",
+   "n": 343,
+   "is_floor": true
+  },
+  {
+   "slug": "pilly",
+   "label": "Pilly",
+   "n": 314,
+   "is_floor": false
+  }
+ ]
+}
