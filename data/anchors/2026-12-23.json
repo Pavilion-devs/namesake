@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-23",
+ "cluster": "mainnet-beta",
+ "signer": "Fs439HvqH9t5K8P6wPxb5T5VWbW4ApcqugTy1q1o5Ge",
+ "signature": "3kppB67nTEPX58FAoPUVes4t2RuGz1kQ3AnXcHXwDpAh1RNCVTGF8DBdLhmN2EyiLp55Se6ocHVMLdei12h9Z12D",
+ "memo": "namesake:v1:2026-12-23:sha256:db8891cea8c6ee6d1e27b095f0df40af5aaed582ff5465b3321d94165da432d0",
+ "root": "db8891cea8c6ee6d1e27b095f0df40af5aaed582ff5465b3321d94165da432d0",
+ "bundle": {
+  "v": 1,
+  "date": "2026-12-23",
+  "files": {
+   "data/daily/2026-12-23.json": "9787e599e040d2432fc95f5a574fe94c04513532ff354c875e0f614a54f1eeb2",
+   "data/census/2026-12-23/0619.json": "57e31b36b49a5df59a6d6520754457e8990e156e087e521fa34d80686f15d351",
+   "data/census/2026-12-23/1406.json": "c8466207c4188436aab97e9ad89fc51386ea1a1ecd8086f5eee562fc7c9ea537",
+   "data/census/2026-12-23/2318.json": "4952b4dd40929459901b4e5aa4e1589940345038d14370722e2b47f7096c69d7"
+  }
+ },
+ "explorer": "https://solscan.io/tx/3kppB67nTEPX58FAoPUVes4t2RuGz1kQ3AnXcHXwDpAh1RNCVTGF8DBdLhmN2EyiLp55Se6ocHVMLdei12h9Z12D",
+ "anchored_at": "2026-12-24T06:47:41Z"
+}

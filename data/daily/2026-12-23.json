@@ -1,0 +1,49 @@
+{
+ "date": "2026-12-23",
+ "runs": 3,
+ "names_tracked": 41,
+ "older_swarmed_count": 35,
+ "swarm_rate": 1,
+ "median_wave_size": 59,
+ "trending_not_first_rate": 0.514,
+ "first_not_winner_rate": 0.829,
+ "first_not_winner_no_wash_rate": 0.741,
+ "median_leader_rank": 13,
+ "wash_leader_rate": 0.341,
+ "wash_leader_volume_share": 0.248,
+ "unlisted_share": 0.975,
+ "lookalike_rate": 0,
+ "no_listed_rate": 0.829,
+ "biggest": [
+  {
+   "slug": "twostrangers-two",
+   "label": "TwoStrangers ($TWO)",
+   "n": 613,
+   "is_floor": true
+  },
+  {
+   "slug": "justice-for-poppy-poppy",
+   "label": "Justice For Poppy ($Poppy)",
+   "n": 491,
+   "is_floor": true
+  },
+  {
+   "slug": "the-last-polar-bear-grinch",
+   "label": "The Last Polar Bear ($Grinch)",
+   "n": 461,
+   "is_floor": false
+  },
+  {
+   "slug": "pilly",
+   "label": "Pilly",
+   "n": 368,
+   "is_floor": false
+  },
+  {
+   "slug": "cheese",
+   "label": "치즈호랑이 ($Cheese)",
+   "n": 273,
+   "is_floor": false
+  }
+ ]
+}
