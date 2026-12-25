@@ -1,0 +1,49 @@
+{
+ "date": "2026-12-24",
+ "runs": 2,
+ "names_tracked": 41,
+ "older_swarmed_count": 27,
+ "swarm_rate": 0.927,
+ "median_wave_size": 106,
+ "trending_not_first_rate": 0.657,
+ "first_not_winner_rate": 0.846,
+ "first_not_winner_no_wash_rate": 0.76,
+ "median_leader_rank": 14,
+ "wash_leader_rate": 0.359,
+ "wash_leader_volume_share": 0.223,
+ "unlisted_share": 0.98,
+ "lookalike_rate": 0,
+ "no_listed_rate": 0.795,
+ "biggest": [
+  {
+   "slug": "twostrangers-two",
+   "label": "TwoStrangers ($TWO)",
+   "n": 595,
+   "is_floor": true
+  },
+  {
+   "slug": "justice-for-poppy-poppy",
+   "label": "Justice For Poppy ($Poppy)",
+   "n": 504,
+   "is_floor": true
+  },
+  {
+   "slug": "the-last-polar-bear-grinch",
+   "label": "The Last Polar Bear ($Grinch)",
+   "n": 470,
+   "is_floor": false
+  },
+  {
+   "slug": "pilly",
+   "label": "Pilly",
+   "n": 403,
+   "is_floor": false
+  },
+  {
+   "slug": "ollie",
+   "label": "Ollie",
+   "n": 298,
+   "is_floor": false
+  }
+ ]
+}
