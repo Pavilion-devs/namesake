@@ -1,0 +1,49 @@
+{
+ "date": "2026-12-25",
+ "runs": 2,
+ "names_tracked": 40,
+ "older_swarmed_count": 28,
+ "swarm_rate": 0.95,
+ "median_wave_size": 90,
+ "trending_not_first_rate": 0.412,
+ "first_not_winner_rate": 0.649,
+ "first_not_winner_no_wash_rate": 0.48,
+ "median_leader_rank": 5,
+ "wash_leader_rate": 0.308,
+ "wash_leader_volume_share": 0.24,
+ "unlisted_share": 0.989,
+ "lookalike_rate": 0,
+ "no_listed_rate": 0.795,
+ "biggest": [
+  {
+   "slug": "twostrangers-two",
+   "label": "TwoStrangers ($TWO)",
+   "n": 620,
+   "is_floor": true
+  },
+  {
+   "slug": "the-last-polar-bear-grinch",
+   "label": "The Last Polar Bear ($Grinch)",
+   "n": 471,
+   "is_floor": false
+  },
+  {
+   "slug": "heartbeat-beat",
+   "label": "Heartbeat ($BEAT)",
+   "n": 396,
+   "is_floor": true
+  },
+  {
+   "slug": "instar",
+   "label": "Instar",
+   "n": 373,
+   "is_floor": false
+  },
+  {
+   "slug": "lear",
+   "label": "Lear",
+   "n": 299,
+   "is_floor": true
+  }
+ ]
+}

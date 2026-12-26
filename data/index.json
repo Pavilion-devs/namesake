@@ -632,31 +632,80 @@
      "is_floor": false
     }
    ]
+  },
+  {
+   "date": "2026-12-25",
+   "runs": 2,
+   "names_tracked": 40,
+   "older_swarmed_count": 28,
+   "swarm_rate": 0.95,
+   "median_wave_size": 90,
+   "trending_not_first_rate": 0.412,
+   "first_not_winner_rate": 0.649,
+   "first_not_winner_no_wash_rate": 0.48,
+   "median_leader_rank": 5,
+   "wash_leader_rate": 0.308,
+   "wash_leader_volume_share": 0.24,
+   "unlisted_share": 0.989,
+   "lookalike_rate": 0,
+   "no_listed_rate": 0.795,
+   "biggest": [
+    {
+     "slug": "twostrangers-two",
+     "label": "TwoStrangers ($TWO)",
+     "n": 620,
+     "is_floor": true
+    },
+    {
+     "slug": "the-last-polar-bear-grinch",
+     "label": "The Last Polar Bear ($Grinch)",
+     "n": 471,
+     "is_floor": false
+    },
+    {
+     "slug": "heartbeat-beat",
+     "label": "Heartbeat ($BEAT)",
+     "n": 396,
+     "is_floor": true
+    },
+    {
+     "slug": "instar",
+     "label": "Instar",
+     "n": 373,
+     "is_floor": false
+    },
+    {
+     "slug": "lear",
+     "label": "Lear",
+     "n": 299,
+     "is_floor": true
+    }
+   ]
   }
  ],
  "weekly": {
   "days": 7,
   "this_week": {
-   "swarm_rate": 0.929,
-   "median_wave_size": 77.571,
-   "trending_not_first_rate": 0.537,
-   "first_not_winner_rate": 0.777,
-   "first_not_winner_no_wash_rate": 0.693,
-   "wash_leader_rate": 0.28,
-   "unlisted_share": 0.981,
+   "swarm_rate": 0.939,
+   "median_wave_size": 80.857,
+   "trending_not_first_rate": 0.508,
+   "first_not_winner_rate": 0.761,
+   "first_not_winner_no_wash_rate": 0.665,
+   "wash_leader_rate": 0.288,
+   "unlisted_share": 0.982,
    "lookalike_rate": 0,
-   "no_listed_rate": 0.817
+   "no_listed_rate": 0.809
   },
   "last_week": {
-   "swarm_rate": 0.858,
-   "median_wave_size": 62.583,
-   "trending_not_first_rate": 0.602,
-   "first_not_winner_rate": 0.845,
-   "first_not_winner_no_wash_rate": 0.751,
-   "wash_leader_rate": 0.362,
-   "unlisted_share": 0.986,
-   "lookalike_rate": 0.007,
-   "no_listed_rate": 0.789
+   "swarm_rate": 0.861,
+   "median_wave_size": 63.214,
+   "trending_not_first_rate": 0.604,
+   "first_not_winner_rate": 0.834,
+   "first_not_winner_no_wash_rate": 0.739,
+   "wash_leader_rate": 0.344,
+   "unlisted_share": 0.985,
+   "lookalike_rate": 0.006,
+   "no_listed_rate": 0.797
   }
  }
 }
