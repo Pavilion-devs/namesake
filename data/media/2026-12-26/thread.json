@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-26",
+ "generated_at": "2026-12-27T06:39:04Z",
+ "attribution": "Data by CoinGecko API · On-chain data provided by GeckoTerminal",
+ "tweets": [
+  "Solana Namesake Census (2026-12-26):\n\n298 tokens named HELP SOMEBODY ($HELP) launched on Solana since 24 Dec. CoinGecko lists none of them. 61 launched within a single hour.\n\nSearch pages read: 27 · agreement with the hourly sweep: 100%. Volume is as reported and may include wash trading.",
+  "Across 46 fresh trending Solana names on 2026-12-26:\n• 100% had ≥5 same-name tokens (median wave: 79.5)\n• 45% of trending tokens were NOT the 1st to launch\n• 67% of non-flagged volume leaders launched >1st\n• 35% had a ≤50-holder token leading reported volume (30% of wave vol)",
+  "Address-similarity signal in HELP SOMEBODY ($HELP):\n3 tokens share ……7777; 3 in all match another wave mint (avg 0.12 across 50 random samples of unrelated launches, p=0.0196).\nOn Solana mainnet, 3 of 5 inspected mints share metadata host dbd.mypinata.cloud.",
+  "Listing gap on 2026-12-26:\n• 83% of fresh waves had no CoinGecko-listed mint in the wave\n• 100% of reported wave volume sat in unlisted tokens\n\nLargest waves:\n1. TwoStrangers ($TWO): ≥649\n2. Solana Classic ($SOLC): ≥526\n3. Pilly: ≥516",
+  "Every count is a floor with search depth and hourly-sweep overlap published.\n\nFull census: https://namesake-sol.vercel.app\nAnchored on Solana: https://solscan.io/tx/3hUUfy2gY4469qXkfMxKRYGgaL5KTwy1tLpw2EkNFqA7h813rTZZ1Xr3myUyfcYXw531P6eWCyMq26Xbv37xoDJR\n\nData by CoinGecko API · On-chain data provided by GeckoTerminal"
+ ],
+ "x_intent_url": "https://x.com/intent/tweet?text=Solana%20Namesake%20Census%20(2026-12-26)%3A%0A%0A298%20tokens%20named%20HELP%20SOMEBODY%20(%24HELP)%20launched%20on%20Solana%20since%2024%20Dec.%20CoinGecko%20lists%20none%20of%20them.%2061%20launched%20within%20a%20single%20hour.%0A%0ASearch%20pages%20read%3A%2027%20%C2%B7%20agreement%20with%20the%20hourly%20sweep%3A%20100%25.%20Volume%20is%20as%20reported%20and%20may%20include%20wash%20trading.",
+ "anchor_explorer": "https://solscan.io/tx/3hUUfy2gY4469qXkfMxKRYGgaL5KTwy1tLpw2EkNFqA7h813rTZZ1Xr3myUyfcYXw531P6eWCyMq26Xbv37xoDJR"
+}
