@@ -1,0 +1,49 @@
+{
+ "date": "2026-12-27",
+ "runs": 3,
+ "names_tracked": 43,
+ "older_swarmed_count": 34,
+ "swarm_rate": 0.977,
+ "median_wave_size": 77,
+ "trending_not_first_rate": 0.513,
+ "first_not_winner_rate": 0.767,
+ "first_not_winner_no_wash_rate": 0.688,
+ "median_leader_rank": 9,
+ "wash_leader_rate": 0.256,
+ "wash_leader_volume_share": 0.382,
+ "unlisted_share": 0.995,
+ "lookalike_rate": 0.071,
+ "no_listed_rate": 0.837,
+ "biggest": [
+  {
+   "slug": "twostrangers-two",
+   "label": "TwoStrangers ($TWO)",
+   "n": 639,
+   "is_floor": true
+  },
+  {
+   "slug": "pilly",
+   "label": "Pilly",
+   "n": 632,
+   "is_floor": true
+  },
+  {
+   "slug": "solana-classic-solc",
+   "label": "Solana Classic ($SOLC)",
+   "n": 392,
+   "is_floor": true
+  },
+  {
+   "slug": "jellyterminal-jellyt",
+   "label": "JellyTerminal ($JELLYT)",
+   "n": 361,
+   "is_floor": false
+  },
+  {
+   "slug": "tapp",
+   "label": "tapp",
+   "n": 352,
+   "is_floor": false
+  }
+ ]
+}
