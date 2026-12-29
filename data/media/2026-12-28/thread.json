@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-28",
+ "generated_at": "2026-12-29T07:43:08Z",
+ "attribution": "Data by CoinGecko API · On-chain data provided by GeckoTerminal",
+ "tweets": [
+  "Solana Namesake Census (2026-12-28):\n\n≥66 tokens named PERC launched on Solana since 21 Dec. CoinGecko lists one of them: the 23rd to launch. 35 launched within a single hour.\n\nCounts are floors. Search pages read: 4 · agreement with the hourly sweep: 0%. Volume is as reported and may include wash trading.",
+  "Across 36 fresh trending Solana names on 2026-12-28:\n• 100% had ≥5 same-name tokens (median wave: 89.5)\n• 57% of trending tokens were NOT the 1st to launch\n• 79% of non-flagged volume leaders launched >1st\n• 22% had a ≤50-holder token leading reported volume (21% of wave vol)",
+  "Address-similarity signal in PERC:\n3 tokens share ……perC; 3 in all match another wave mint (avg 0 across 50 random samples of unrelated launches, p=0.0196).",
+  "Listing gap on 2026-12-28:\n• 72% of fresh waves had no CoinGecko-listed mint in the wave\n• 97% of reported wave volume sat in unlisted tokens\n\nLargest waves:\n1. Pilly: ≥664\n2. TwoStrangers ($TWO): ≥632\n3. Solana Classic ($SOLC): ≥388",
+  "Every count is a floor with search depth and hourly-sweep overlap published.\n\nFull census: https://namesake-sol.vercel.app\nAnchored on Solana: https://solscan.io/tx/3DDxe1szqAh3VvdAXxTmjPohvYQMdHJEmpY1tmyCEP1cdDQUtREaWteCaPDzJdJ3rc5jK3fDxUvVx25nvsBoM7cA\n\nData by CoinGecko API · On-chain data provided by GeckoTerminal"
+ ],
+ "x_intent_url": "https://x.com/intent/tweet?text=Solana%20Namesake%20Census%20(2026-12-28)%3A%0A%0A%E2%89%A566%20tokens%20named%20PERC%20launched%20on%20Solana%20since%2021%20Dec.%20CoinGecko%20lists%20one%20of%20them%3A%20the%2023rd%20to%20launch.%2035%20launched%20within%20a%20single%20hour.%0A%0ACounts%20are%20floors.%20Search%20pages%20read%3A%204%20%C2%B7%20agreement%20with%20the%20hourly%20sweep%3A%200%25.%20Volume%20is%20as%20reported%20and%20may%20include%20wash%20trading.",
+ "anchor_explorer": "https://solscan.io/tx/3DDxe1szqAh3VvdAXxTmjPohvYQMdHJEmpY1tmyCEP1cdDQUtREaWteCaPDzJdJ3rc5jK3fDxUvVx25nvsBoM7cA"
+}
