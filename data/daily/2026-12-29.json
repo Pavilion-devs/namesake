@@ -1,0 +1,49 @@
+{
+ "date": "2026-12-29",
+ "runs": 2,
+ "names_tracked": 40,
+ "older_swarmed_count": 34,
+ "swarm_rate": 1,
+ "median_wave_size": 90,
+ "trending_not_first_rate": 0.636,
+ "first_not_winner_rate": 0.9,
+ "first_not_winner_no_wash_rate": 0.879,
+ "median_leader_rank": 11,
+ "wash_leader_rate": 0.175,
+ "wash_leader_volume_share": 0.144,
+ "unlisted_share": 0.952,
+ "lookalike_rate": 0.025,
+ "no_listed_rate": 0.775,
+ "biggest": [
+  {
+   "slug": "pilly",
+   "label": "Pilly",
+   "n": 639,
+   "is_floor": true
+  },
+  {
+   "slug": "twostrangers-two",
+   "label": "TwoStrangers ($TWO)",
+   "n": 617,
+   "is_floor": true
+  },
+  {
+   "slug": "solana-classic-solc",
+   "label": "Solana Classic ($SOLC)",
+   "n": 518,
+   "is_floor": false
+  },
+  {
+   "slug": "tapp",
+   "label": "tapp",
+   "n": 370,
+   "is_floor": false
+  },
+  {
+   "slug": "baby-hedwig-hedwig",
+   "label": "Baby Hedwig ($Hedwig)",
+   "n": 364,
+   "is_floor": false
+  }
+ ]
+}
