@@ -926,31 +926,80 @@
      "is_floor": true
     }
    ]
+  },
+  {
+   "date": "2026-12-31",
+   "runs": 2,
+   "names_tracked": 42,
+   "older_swarmed_count": 31,
+   "swarm_rate": 0.976,
+   "median_wave_size": 69,
+   "trending_not_first_rate": 0.583,
+   "first_not_winner_rate": 0.775,
+   "first_not_winner_no_wash_rate": 0.743,
+   "median_leader_rank": 5,
+   "wash_leader_rate": 0.122,
+   "wash_leader_volume_share": 0.235,
+   "unlisted_share": 0.946,
+   "lookalike_rate": 0,
+   "no_listed_rate": 0.805,
+   "biggest": [
+    {
+     "slug": "live-until-2027-2027",
+     "label": "Live Until 2027 ($2027)",
+     "n": 543,
+     "is_floor": true
+    },
+    {
+     "slug": "pope-leo-xiv-dog-max",
+     "label": "Pope Leo XIV Dog ($Max)",
+     "n": 302,
+     "is_floor": false
+    },
+    {
+     "slug": "solana-classic-solc",
+     "label": "Solana Classic ($SOLC)",
+     "n": 301,
+     "is_floor": false
+    },
+    {
+     "slug": "ai-news-network-ainn",
+     "label": "AI News Network ($AINN)",
+     "n": 282,
+     "is_floor": false
+    },
+    {
+     "slug": "peanut-the-squirrel-pnut",
+     "label": "Peanut the Squirrel ($Pnut)",
+     "n": 223,
+     "is_floor": true
+    }
+   ]
   }
  ],
  "weekly": {
   "days": 7,
   "this_week": {
-   "swarm_rate": 0.976,
-   "median_wave_size": 86.786,
-   "trending_not_first_rate": 0.554,
-   "first_not_winner_rate": 0.793,
-   "first_not_winner_no_wash_rate": 0.715,
-   "wash_leader_rate": 0.256,
-   "unlisted_share": 0.977,
+   "swarm_rate": 0.983,
+   "median_wave_size": 81.5,
+   "trending_not_first_rate": 0.544,
+   "first_not_winner_rate": 0.783,
+   "first_not_winner_no_wash_rate": 0.712,
+   "wash_leader_rate": 0.222,
+   "unlisted_share": 0.973,
    "lookalike_rate": 0.024,
-   "no_listed_rate": 0.793
+   "no_listed_rate": 0.794
   },
   "last_week": {
-   "swarm_rate": 0.924,
-   "median_wave_size": 72.071,
-   "trending_not_first_rate": 0.536,
-   "first_not_winner_rate": 0.762,
-   "first_not_winner_no_wash_rate": 0.672,
-   "wash_leader_rate": 0.276,
+   "swarm_rate": 0.929,
+   "median_wave_size": 77.571,
+   "trending_not_first_rate": 0.537,
+   "first_not_winner_rate": 0.777,
+   "first_not_winner_no_wash_rate": 0.693,
+   "wash_leader_rate": 0.28,
    "unlisted_share": 0.981,
    "lookalike_rate": 0,
-   "no_listed_rate": 0.818
+   "no_listed_rate": 0.817
   }
  }
 }
