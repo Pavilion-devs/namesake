@@ -1,0 +1,49 @@
+{
+ "date": "2027-01-01",
+ "runs": 2,
+ "names_tracked": 52,
+ "older_swarmed_count": 25,
+ "swarm_rate": 0.962,
+ "median_wave_size": 61,
+ "trending_not_first_rate": 0.468,
+ "first_not_winner_rate": 0.667,
+ "first_not_winner_no_wash_rate": 0.595,
+ "median_leader_rank": 5,
+ "wash_leader_rate": 0.176,
+ "wash_leader_volume_share": 0.819,
+ "unlisted_share": 0.994,
+ "lookalike_rate": 0,
+ "no_listed_rate": 0.824,
+ "biggest": [
+  {
+   "slug": "live-until-2027-2027",
+   "label": "Live Until 2027 ($2027)",
+   "n": 567,
+   "is_floor": true
+  },
+  {
+   "slug": "pilly",
+   "label": "Pilly",
+   "n": 402,
+   "is_floor": true
+  },
+  {
+   "slug": "ai-news-network-ainn",
+   "label": "AI News Network ($AINN)",
+   "n": 338,
+   "is_floor": false
+  },
+  {
+   "slug": "pope-leo-xiv-dog-max",
+   "label": "Pope Leo XIV Dog ($Max)",
+   "n": 309,
+   "is_floor": false
+  },
+  {
+   "slug": "solana-classic-solc",
+   "label": "Solana Classic ($SOLC)",
+   "n": 275,
+   "is_floor": false
+  }
+ ]
+}
